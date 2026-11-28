@@ -5,6 +5,7 @@ import json
 from datetime import date, timedelta
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
@@ -460,7 +461,7 @@ class TestGetnetPixAndBoleto(GetnetCommon):
         )
         tx._getnet_process_payment()
         payload = self._calls_to(const.BOLETO_PATH)[0]["payload"]
-        due = date.today() + timedelta(days=3)
+        due = fields.Date.context_today(tx) + timedelta(days=3)
         boleto = payload["boleto"]
         self.assertEqual(boleto["expiration_date"], due.strftime("%d/%m/%Y"))
         self.assertEqual(boleto["provider"], "santander")

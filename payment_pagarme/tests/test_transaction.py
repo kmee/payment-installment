@@ -4,6 +4,7 @@
 from datetime import date, timedelta
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
@@ -126,7 +127,7 @@ class TestPayload(PagarmeCommon):
             boleto_penalty=2.0,
         )
         boleto = tx._pagarme_prepare_order_payload()["payments"][0]["boleto"]
-        due = date.today() + timedelta(days=5)
+        due = fields.Date.context_today(tx) + timedelta(days=5)
         self.assertEqual(boleto["due_at"], f"{due.isoformat()}T00:00:00Z")
         self.assertEqual(boleto["instructions"], "Do not receive after the due date")
         self.assertEqual(
@@ -137,7 +138,8 @@ class TestPayload(PagarmeCommon):
     def test_boleto_due_date_never_in_the_past(self):
         tx = self._tx("boleto", "redirect", due_date=date.today() - timedelta(days=9))
         boleto = tx._pagarme_prepare_boleto_payment()["boleto"]
-        self.assertTrue(boleto["due_at"].startswith(date.today().isoformat()))
+        today = fields.Date.context_today(tx)
+        self.assertTrue(boleto["due_at"].startswith(today.isoformat()))
 
 
 @tagged("post_install", "-at_install")

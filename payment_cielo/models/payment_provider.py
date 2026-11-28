@@ -244,8 +244,7 @@ class PaymentProvider(models.Model):
                 _("Cielo: The API answered with an unexpected response.")
             ) from None
 
-    @staticmethod
-    def _cielo_get_error_message(response):
+    def _cielo_get_error_message(self, response):
         """Return a human readable message out of an error response of Cielo.
 
         Errors are a list of ``{"Code": ..., "Message": ...}``, but the API also
@@ -254,7 +253,7 @@ class PaymentProvider(models.Model):
         if not response.content:
             # The authentication errors come without a body.
             if response.status_code == 401:
-                return _(
+                return self.env._(
                     "HTTP 401, the Merchant ID or the Merchant Key were refused "
                     "(sandbox credentials of the sandbox environment, production "
                     "ones of production)."
