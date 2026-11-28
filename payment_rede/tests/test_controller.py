@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
+from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
 
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
@@ -33,15 +34,15 @@ class TestRedeController(RedeCommon, PaymentHttpCommon):
             "odoo.addons.payment.utils.generate_access_token",
             new=self._generate_test_access_token,
         ):
-            return self._make_json_request(
-                self._build_url("/payment/rede/payment"), data=data
-            ).json()
+            return self.make_jsonrpc_request(
+                self._build_url("/payment/rede/payment"), data
+            )
 
     def test_card_payment(self):
         tx = self._create_rede_tx()
         with patch(MAKE_REQUEST, return_value=authorization()):
             result = self._pay(tx)
-        self.assertEqual(result["result"], {"redirect_url": False})
+        self.assertEqual(result, {"redirect_url": False})
         self.env.invalidate_all()
         self.assertEqual(tx.state, "done")
 
@@ -54,7 +55,7 @@ class TestRedeController(RedeCommon, PaymentHttpCommon):
         }
         with patch(MAKE_REQUEST, return_value=answer) as request:
             result = self._pay(tx, browser={"screenWidth": 1000})
-        self.assertEqual(result["result"], {"redirect_url": "https://example.com/3ds"})
+        self.assertEqual(result, {"redirect_url": "https://example.com/3ds"})
         self.assertEqual(
             request.call_args.args[1]["threeDSecure"]["device"]["screenWidth"], 1000
         )
@@ -63,7 +64,7 @@ class TestRedeController(RedeCommon, PaymentHttpCommon):
         tx = self._create_rede_tx(self.pix)
         with patch(MAKE_REQUEST, return_value=pix_created()):
             result = self._pay(tx, card=None)
-        self.assertEqual(result["result"], {})
+        self.assertEqual(result, {})
         self.env.invalidate_all()
         self.assertEqual(tx.state, "pending")
         self.assertTrue(tx.pix_copia_cola)
@@ -72,10 +73,14 @@ class TestRedeController(RedeCommon, PaymentHttpCommon):
     def test_refused_requests(self):
         tx = self._create_rede_tx()
         with patch(MAKE_REQUEST, return_value=authorization()) as request:
-            self.assertIn("error", self._pay(tx, access_token="forged"))
-            self.assertIn("error", self._pay(tx, reference="Unknown"))
-            self.assertIn("error", self._pay(tx, card=None))
-            self.assertIn("error", self._pay(tx, card={"number": "4"}))
+            for overrides in (
+                {"access_token": "forged"},
+                {"reference": "Unknown"},
+                {"card": None},
+                {"card": {"number": "4"}},
+            ):
+                with self.assertRaises(JsonRpcException):
+                    self._pay(tx, **overrides)
         request.assert_not_called()
         self.env.invalidate_all()
         self.assertEqual(tx.state, "draft")
