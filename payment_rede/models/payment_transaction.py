@@ -126,13 +126,17 @@ class PaymentTransaction(models.Model):
             "billing": {
                 "address": street[:128],
                 "city": address["city"][:64],
-                "postalCode": address["zip"],
                 "state": address["state"],
                 "country": "Brasil",
                 "emailAddress": payer["email"][:128],
                 "phoneNumber": f"{phone['area_code']}{phone['number']}"[:32],
             },
         }
+        # Rede refuses the whole payment (06, PostalCode invalid size) unless the zip
+        # code is 00000-000: a zip code of another shape is left out.
+        zip_code = address["zip"]
+        if len(zip_code) == 8:
+            values["billing"]["postalCode"] = f"{zip_code[:5]}-{zip_code[5:]}"
         if ip_address and IPV4.match(ip_address):
             values["ipAddress"] = ip_address
         return values

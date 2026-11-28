@@ -221,7 +221,7 @@ class TestRedeThreeDSecure(RedeCommon):
         self.assertEqual(three_d_secure["device"]["deviceType3ds"], "BROWSER")
         self.assertEqual(three_d_secure["device"]["timeZoneOffset"], 3)
         billing = three_d_secure["billing"]
-        self.assertEqual(billing["postalCode"], "01001000")
+        self.assertEqual(billing["postalCode"], "01001-000")
         self.assertEqual(billing["state"], "SP")
         self.assertEqual(billing["phoneNumber"], "11987654321")
         urls = {item["kind"]: item["url"] for item in payload["urls"]}
@@ -351,3 +351,12 @@ class TestRedeCardNotifications(RedeCommon):
         self.assertEqual(
             tx.card_brand_id, self.env.ref("payment.payment_method_mastercard")
         )
+
+    def test_three_d_secure_zip_code_of_another_shape(self):
+        """Rede refuses a zip code that is not 00000-000: it is left out."""
+        self.rede.rede_three_d_secure = "optional"
+        tx = self._create_rede_tx()
+        tx.partner_id.zip = "94523"
+        values = tx._rede_get_three_d_secure_values({}, "187.1.2.3", "Mozilla/5.0")
+        self.assertNotIn("postalCode", values["billing"])
+        self.assertEqual(values["billing"]["state"], "SP")
