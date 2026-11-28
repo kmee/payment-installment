@@ -64,6 +64,8 @@ class TestPaymentGateway(PaymentCommon):
             "customer": [{"tax_id": "12345678909", "email": "maria@example.com"}],
             "token": "abc",
             "creditCard": {"ccv": "321", "creditCardToken": "tok_123456"},
+            "card_getnet": {"cardholder_name": "MARIA", "expiration_month": "12"},
+            "customer_getnet": {"document_number": "12345678909", "phone_number": "11"},
             "creditCardHolderInfo": {"postalCode": "01001000", "mobilePhone": "11999"},
         }
         clean = redact(payload)
@@ -74,6 +76,10 @@ class TestPaymentGateway(PaymentCommon):
         self.assertEqual(clean["customer"][0]["tax_id"], "***")
         self.assertEqual(clean["token"], "***")
         self.assertEqual(clean["creditCard"]["ccv"], "***")
+        self.assertEqual(clean["card_getnet"]["cardholder_name"], "***")
+        self.assertEqual(clean["card_getnet"]["expiration_month"], "***")
+        self.assertEqual(clean["customer_getnet"]["document_number"], "***")
+        self.assertEqual(clean["customer_getnet"]["phone_number"], "***")
         self.assertEqual(clean["creditCard"]["creditCardToken"], "***3456")
         self.assertEqual(clean["creditCardHolderInfo"]["postalCode"], "***")
         self.assertEqual(clean["creditCardHolderInfo"]["mobilePhone"], "***")
