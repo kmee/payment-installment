@@ -23,13 +23,13 @@ class PaymentProvider(models.Model):
         selection_add=[("pagarme", "Pagar.me")], ondelete={"pagarme": "set default"}
     )
     pagarme_public_key = fields.Char(
-        string="Public Key",
+        string="Pagar.me Public Key",
         help="The key pk_... of the Pagar.me dashboard. The browser uses it to "
         "tokenize the card; nothing else.",
         required_if_provider="pagarme",
     )
     pagarme_secret_key = fields.Char(
-        string="Secret Key",
+        string="Pagar.me Secret Key",
         help="The key sk_... of the Pagar.me dashboard, of the same mode (test or "
         "live) as the public key.",
         required_if_provider="pagarme",
@@ -41,7 +41,7 @@ class PaymentProvider(models.Model):
             ("on", "Authenticate when possible"),
             ("required", "Required (liability shift only)"),
         ],
-        string="3D Secure",
+        string="Pagar.me 3D Secure",
         default="off",
         required=True,
         help="Off: the card is charged without authentication.\n"
@@ -50,25 +50,25 @@ class PaymentProvider(models.Model):
         "Required: only an authenticated transaction (status Y) is charged.",
     )
     pagarme_pix_expiration = fields.Integer(
-        string="Pix Expiration (seconds)",
+        string="Pagar.me Pix Expiration (seconds)",
         default=86400,
         help="How long a Pix charge of the checkout stays payable.",
     )
     pagarme_boleto_days = fields.Integer(
-        string="Boleto Due Days",
+        string="Pagar.me Boleto Due Days",
         default=3,
         help="Days from today to the due date of a boleto issued at the checkout.",
     )
     pagarme_invoice_charge = fields.Selection(
         selection=[("boleto", "Boleto"), ("pix", "Pix")],
-        string="Charge on Invoices",
+        string="Pagar.me Charge on Invoices",
         default="boleto",
         required=True,
         help="What is issued for each open installment of an invoice posted with a "
         "payment mode that generates boletos.",
     )
     pagarme_statement_descriptor = fields.Char(
-        string="Statement Descriptor",
+        string="Pagar.me Statement Descriptor",
         size=22,
         help="Text on the card statement (13 characters for PSP accounts, 22 for "
         "gateway accounts).",
