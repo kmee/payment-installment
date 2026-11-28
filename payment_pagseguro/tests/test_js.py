@@ -14,7 +14,7 @@ class TestPagseguroJs(HttpCase):
                 try {
                     const publicWidget = odoo.loader.modules.get(
                         "@web/legacy/js/public/public_widget"
-                    ).default;
+                    )[Symbol.for("default")];
                     const form = publicWidget.registry.PaymentForm.prototype;
                     const data = {
                         customer: {name: "Maria Souza"},

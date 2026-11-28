@@ -63,7 +63,7 @@ def fake_api(*answers):
         yield api
 
 
-def charge(reference, status="PAID", method="CREDIT_CARD", value=1000, **extra):
+def charge(reference, status="PAID", method="CREDIT_CARD", value=10000, **extra):
     """A charge as PagBank answers it."""
     payment_method = {"type": method}
     if method == "CREDIT_CARD":
@@ -129,6 +129,13 @@ class PagseguroCommon(PaymentCommon):
             }
         )
         cls.amount = 100.0
+
+    def _processing_values(self, tx):
+        # The access token needs a request, which a model test does not have.
+        with patch(
+            "odoo.addons.payment.utils.generate_access_token", return_value="ACCESS"
+        ):
+            return tx._get_processing_values()
 
     def _tx(self, method=None, reference="TX-1", **values):
         method = method or self.card

@@ -56,7 +56,9 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
-        cls.provider = cls.env.ref("payment_pagseguro.payment_provider_pagseguro")
+        cls.provider = cls.env.ref(
+            "payment_pagseguro.payment_provider_pagseguro"
+        ).sudo()
         cls.provider.write(
             {
                 "pagseguro_token": "TOKEN",
@@ -124,7 +126,7 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
 
     def test_one_boleto_per_installment_on_posting(self):
         invoice = self._invoice(post=False)
-        txs_before = self.env["payment.transaction"].search_count([])
+        txs_before = self.env["payment.transaction"].sudo().search_count([])
         reference_answers = []
 
         def answer(method, url, json=None, headers=None, timeout=None):
@@ -144,10 +146,10 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
             # Posting again must not issue a second boleto.
             invoice.generate_boletos()
         self.assertEqual(request.call_count, 2)
-        txs = invoice.transaction_ids
+        txs = invoice.sudo().transaction_ids
         self.assertEqual(len(txs), 2)
         self.assertEqual(
-            self.env["payment.transaction"].search_count([]), txs_before + 2
+            self.env["payment.transaction"].sudo().search_count([]), txs_before + 2
         )
         self.assertEqual(txs.move_line_id, invoice.due_line_ids)
         self.assertEqual(set(txs.mapped("state")), {"pending"})
@@ -178,11 +180,11 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
             patch(DOWNLOAD, return_value=MagicMock(content=b"%PDF-1")),
         ):
             invoice.action_post()
-            first = invoice.transaction_ids.sorted("due_date")[0]
+            first = invoice.sudo().transaction_ids.sorted("due_date")[0]
             first._set_canceled()
             invoice.generate_boletos()
         self.assertEqual(request.call_count, 3)
-        self.assertEqual(len(invoice.transaction_ids), 3)
+        self.assertEqual(len(invoice.sudo().transaction_ids), 3)
 
     def test_pix_per_installment(self):
         self.provider.pagseguro_installment_method = "pix"
@@ -210,7 +212,7 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
             side_effect=answer,
         ) as request:
             invoice.action_post()
-        txs = invoice.transaction_ids
+        txs = invoice.sudo().transaction_ids
         self.assertEqual(set(txs.mapped("payment_method_id.code")), {"pix"})
         self.assertEqual(set(txs.mapped("pix_copia_cola")), {QR_TEXT})
         for call in request.call_args_list:
@@ -222,8 +224,10 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
         self.provider.pagseguro_installment_method = "pix"
         invoice = self._invoice(post=False)
         installment = invoice.due_line_ids.sorted("date_maturity")[0]
-        tx = self.env["payment.transaction"].create(
-            invoice._pagseguro_prepare_transaction_values(installment, 1)
+        tx = (
+            self.env["payment.transaction"]
+            .sudo()
+            .create(invoice._pagseguro_prepare_transaction_values(installment, 1))
         )
         expiration = tx._pagseguro_pix_expiration()
         due = installment.date_maturity
@@ -297,12 +301,14 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
             invoice.action_post()
 
     def test_other_providers_are_left_alone(self):
-        other = self.env["payment.provider"].create(
-            {"name": "Other", "code": "none", "state": "test"}
+        other = (
+            self.env["payment.provider"]
+            .sudo()
+            .create({"name": "Other", "code": "none", "state": "test"})
         )
         self.payment_mode.payment_provider_id = other
         invoice = self._invoice(post=False)
         with fake_api() as api:
             invoice.action_post()
         self.assertFalse(api.calls)
-        self.assertFalse(invoice.transaction_ids)
+        self.assertFalse(invoice.sudo().transaction_ids)

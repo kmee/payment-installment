@@ -41,7 +41,7 @@ class TestPagseguroCard(PagseguroCommon):
         return api
 
     def test_processing_values_of_the_card(self):
-        values = self._tx()._get_processing_values()
+        values = self._processing_values(self._tx())
         self.assertEqual(values["pagseguro_method"], "card")
         self.assertEqual(values["pagseguro_public_key"], "PUBLIC-KEY")
         self.assertTrue(values["access_token"])
@@ -49,7 +49,7 @@ class TestPagseguroCard(PagseguroCommon):
 
     def test_processing_values_of_pix_and_boleto_have_no_card_data(self):
         for method, code in ((self.pix, "pix"), (self.boleto, "boleto")):
-            values = self._tx(method, reference=f"TX-{code}")._get_processing_values()
+            values = self._processing_values(self._tx(method, reference=f"TX-{code}"))
             self.assertEqual(values["pagseguro_method"], code)
             self.assertNotIn("pagseguro_public_key", values)
 
@@ -59,7 +59,7 @@ class TestPagseguroCard(PagseguroCommon):
             provider_id=self.dummy_provider.id,
             payment_method_id=self.env.ref("payment.payment_method_unknown").id,
         )
-        values = tx._get_processing_values()
+        values = self._processing_values(tx)
         self.assertNotIn("pagseguro_method", values)
         self.assertFalse(tx._get_specific_secret_keys())
 
@@ -67,7 +67,7 @@ class TestPagseguroCard(PagseguroCommon):
         self.provider.pagseguro_3ds = "optional"
         tx = self._tx(**INTEREST)
         with fake_api({"session": "SESSION"}):
-            values = tx._get_processing_values()
+            values = self._processing_values(tx)
         three_ds = values["pagseguro_3ds"]
         self.assertEqual(three_ds["mode"], "optional")
         self.assertEqual(three_ds["session"], "SESSION")
@@ -87,7 +87,14 @@ class TestPagseguroCard(PagseguroCommon):
 
     def test_3ds_data_without_address_and_phone(self):
         self.provider.pagseguro_3ds = "required"
-        self.partner.write({"street_name": False, "street": False, "mobile": False})
+        self.partner.write(
+            {
+                "street_name": False,
+                "street_number": False,
+                "street": False,
+                "mobile": False,
+            }
+        )
         with fake_api({"session": "SESSION"}):
             data = self._tx()._pagseguro_get_3ds_values()["data"]
         self.assertEqual(data["billingAddress"], {})
@@ -97,11 +104,12 @@ class TestPagseguroCard(PagseguroCommon):
     def test_3ds_session_failure(self):
         self.provider.pagseguro_3ds = "optional"
         with fake_api(FakeResponse({}, status=403)):
-            self.assertFalse(self._tx()._get_processing_values().get("pagseguro_3ds"))
+            values = self._processing_values(self._tx())
+            self.assertFalse(values.get("pagseguro_3ds"))
         self.provider.pagseguro_3ds = "required"
         with fake_api(FakeResponse({}, status=403)):
             with self.assertRaises(ValidationError):
-                self._tx(reference="TX-2")._get_processing_values()
+                self._processing_values(self._tx(reference="TX-2"))
 
     def test_card_in_a_single_installment(self):
         tx = self._tx()
@@ -481,7 +489,9 @@ class TestPagseguroPixAndBoleto(PagseguroCommon):
         self.assertTrue(tx._l10n_br_shows_payment_instructions())
 
     def test_boleto_without_instructions_and_address(self):
-        self.partner.write({"street_name": False, "street": False})
+        self.partner.write(
+            {"street_name": False, "street_number": False, "street": False}
+        )
         tx = self._tx(self.boleto)
         with patch(DOWNLOAD, return_value=MagicMock(content=b"%PDF-1")):
             api = self._pay(tx, self._boleto_charge())

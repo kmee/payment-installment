@@ -82,7 +82,7 @@ class TestPagseguroProvider(PagseguroCommon):
         )
 
     def test_request_without_token(self):
-        self.provider.pagseguro_token = False
+        self.provider.write({"state": "disabled", "pagseguro_token": False})
         with self.assertRaisesRegex(ValidationError, "token is not configured"):
             self.provider._pagseguro_get_api_headers()
 
@@ -179,5 +179,5 @@ class TestPagseguroProvider(PagseguroCommon):
         self.assertFalse(self.provider._pagseguro_check_signature(body + " ", good))
         self.assertFalse(self.provider._pagseguro_check_signature(body, ""))
         self.assertFalse(self.provider._pagseguro_check_signature(body, None))
-        self.provider.pagseguro_token = False
+        self.provider.write({"state": "disabled", "pagseguro_token": False})
         self.assertFalse(self.provider._pagseguro_check_signature(body, good))
