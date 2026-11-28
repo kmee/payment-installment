@@ -115,11 +115,15 @@ validity ends.
 Known issues / Roadmap
 ======================
 
-- Not confirmed in the Asaas documentation: the NSU and the
-  authorization code of the card (the module records ``nsu`` and
-  ``authorizationCode`` if the charge returns them); whether
-  ``callbackUrl`` accepts a query string (the reference goes in the
-  path); the exact ``refunds`` answer of the installment refund.
+- Asaas does not return the NSU nor the authorization code of the card
+  (checked in the sandbox on 2026-11-28: the payment carries the brand,
+  the last digits, the card token and the receipt URL only). Not
+  confirmed in the Asaas documentation: whether ``callbackUrl`` accepts
+  a query string (the reference goes in the path); the exact ``refunds``
+  answer of the installment refund.
+- Asaas takes a partial refund of a card payment only from the day after
+  the payment; on the same day it answers with an error that the module
+  shows as is. A full refund works on the same day.
 - The 3D Secure challenge cannot be tested in the Asaas sandbox (all
   payments are approved there), so only the answers documented by Asaas
   are simulated.
