@@ -11,6 +11,7 @@ import pytz
 from odoo import _, fields, models
 from odoo.exceptions import ValidationError
 
+from odoo.addons.l10n_br_payment_gateway.utils import detect_brand
 from odoo.addons.payment import utils as payment_utils
 
 from .. import const
@@ -125,13 +126,17 @@ class PaymentTransaction(models.Model):
             "billing": {
                 "address": street[:128],
                 "city": address["city"][:64],
-                "postalCode": address["zip"],
                 "state": address["state"],
                 "country": "Brasil",
                 "emailAddress": payer["email"][:128],
                 "phoneNumber": f"{phone['area_code']}{phone['number']}"[:32],
             },
         }
+        # Rede refuses the whole payment (06, PostalCode invalid size) unless the zip
+        # code is 00000-000: a zip code of another shape is left out.
+        zip_code = address["zip"]
+        if len(zip_code) == 8:
+            values["billing"]["postalCode"] = f"{zip_code[:5]}-{zip_code[5:]}"
         if ip_address and IPV4.match(ip_address):
             values["ipAddress"] = ip_address
         return values
@@ -369,6 +374,9 @@ class PaymentTransaction(models.Model):
         if authorization_code:
             values["authorization_code"] = authorization_code
         brand_method = self._rede_find_brand(brand.get("name"))
+        if not brand_method and data.get("cardBin"):
+            # The live API answers without the brand object: work it out of the BIN.
+            brand_method = self._rede_find_brand(detect_brand(data["cardBin"]))
         if brand_method:
             values["card_brand_id"] = brand_method.id
         installments = int(data.get("installments") or 0)
