@@ -251,6 +251,15 @@ class PaymentProvider(models.Model):
         Errors are a list of ``{"Code": ..., "Message": ...}``, but the API also
         answers with plain text on some infrastructure errors.
         """
+        if not response.content:
+            # The authentication errors come without a body.
+            if response.status_code == 401:
+                return _(
+                    "HTTP 401, the Merchant ID or the Merchant Key were refused "
+                    "(sandbox credentials of the sandbox environment, production "
+                    "ones of production)."
+                )
+            return f"HTTP {response.status_code}"
         try:
             content = response.json()
         except ValueError:

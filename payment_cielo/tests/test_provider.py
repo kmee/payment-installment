@@ -104,6 +104,9 @@ class TestProvider(CieloCommon):
         message = self.cielo._cielo_get_error_message
         self.assertEqual(message(fake_response(400, body={"x": 1})), "{'x': 1}")
         self.assertEqual(len(message(fake_response(400, text="a" * 500))), 200)
+        # The authentication errors of Cielo come without a body.
+        self.assertIn("Merchant Key", message(fake_response(401)))
+        self.assertEqual(message(fake_response(503)), "HTTP 503")
 
     def test_get_payment_uses_the_query_api(self):
         with patch(
