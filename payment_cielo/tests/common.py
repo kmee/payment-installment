@@ -91,8 +91,6 @@ class CieloCommon(PaymentCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.currency_brl = cls._prepare_currency("BRL")
-        for code in ("card", "visa", "pix", "boleto"):
-            cls.env.ref(f"payment.payment_method_{code}").active = True
         cls.cielo = cls._prepare_provider(
             "cielo",
             update_values={
@@ -102,6 +100,8 @@ class CieloCommon(PaymentCommon):
                 "available_currency_ids": [Command.set(cls.currency_brl.ids)],
             },
         )
+        for code in ("card", "visa", "pix", "boleto"):
+            cls.env.ref(f"payment.payment_method_{code}").active = True
         cls.provider = cls.cielo
         cls.card = cls.env.ref("payment.payment_method_card")
         cls.pix = cls.env.ref("payment.payment_method_pix")

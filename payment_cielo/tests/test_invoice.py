@@ -24,8 +24,6 @@ class TestInvoiceCharges(AccountPaymentCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.ref("payment.payment_method_boleto").active = True
-        cls.env.ref("payment.payment_method_pix").active = True
         cls.cielo = cls._prepare_provider(
             "cielo",
             update_values={
@@ -36,6 +34,8 @@ class TestInvoiceCharges(AccountPaymentCommon):
                 ],
             },
         )
+        cls.env.ref("payment.payment_method_boleto").active = True
+        cls.env.ref("payment.payment_method_pix").active = True
         journal = cls.company_data["default_journal_bank"]
         cls.payment_mode = cls.env["account.payment.mode"].create(
             {
