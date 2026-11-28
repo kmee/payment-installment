@@ -178,12 +178,6 @@ class FakeGatewayMixin:
 
 def prepare_getnet_provider(env, **values):
     """The Getnet provider of the database, ready for the tests."""
-    methods = (
-        env["payment.method"]
-        .with_context(active_test=False)
-        .search([("code", "in", list(const.DEFAULT_PAYMENT_METHOD_CODES))])
-    )
-    methods.write({"active": True})
     provider = env["payment.provider"].search([("code", "=", "getnet")], limit=1)
     provider.write(
         {
@@ -194,6 +188,13 @@ def prepare_getnet_provider(env, **values):
             **values,
         }
     )
+    # A method can only be active once a provider that offers it is on.
+    methods = (
+        env["payment.method"]
+        .with_context(active_test=False)
+        .search([("code", "in", list(const.DEFAULT_PAYMENT_METHOD_CODES))])
+    )
+    methods.write({"active": True})
     return provider
 
 
