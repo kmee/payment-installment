@@ -1,6 +1,7 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+import json
 from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
@@ -32,7 +33,9 @@ class TestRedeController(RedeCommon, PaymentHttpCommon):
             "odoo.addons.payment.utils.generate_access_token",
             new=self._generate_test_access_token,
         ):
-            return self._make_json_request("/payment/rede/payment", data=data).json()
+            return self._make_json_request(
+                self._build_url("/payment/rede/payment"), data=data
+            ).json()
 
     def test_card_payment(self):
         tx = self._create_rede_tx()
@@ -144,7 +147,13 @@ class TestRedeController(RedeCommon, PaymentHttpCommon):
 @tagged("post_install", "-at_install")
 class TestRedeWebhook(RedeCommon, PaymentHttpCommon):
     def _post(self, payload, **kwargs):
-        return self.url_open("/payment/rede/webhook", json=payload, **kwargs)
+        headers = {"Content-Type": "application/json", **kwargs.pop("headers", {})}
+        return self.url_open(
+            "/payment/rede/webhook",
+            data=json.dumps(payload).encode(),
+            headers=headers,
+            **kwargs,
+        )
 
     def _pix(self):
         tx = self._create_rede_tx(self.pix)
