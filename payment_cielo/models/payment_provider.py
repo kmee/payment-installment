@@ -23,19 +23,19 @@ class PaymentProvider(models.Model):
         selection_add=[("cielo", "Cielo")], ondelete={"cielo": "set default"}
     )
     cielo_merchant_id = fields.Char(
-        string="Merchant Id",
+        string="Cielo Merchant Id",
         help="The store identifier provided by Cielo, in the GUID format.",
         required_if_provider="cielo",
         groups="base.group_system",
     )
     cielo_merchant_key = fields.Char(
-        string="Merchant Key",
+        string="Cielo Merchant Key",
         help="The authentication key provided by Cielo, 40 characters long.",
         required_if_provider="cielo",
         groups="base.group_system",
     )
     cielo_soft_descriptor = fields.Char(
-        string="Soft Descriptor",
+        string="Cielo Soft Descriptor",
         help="The name that appears on the credit card statement of the customer. "
         "Cielo limits it to 13 characters.",
     )
@@ -45,7 +45,7 @@ class PaymentProvider(models.Model):
             ("optional", "Authenticate when possible"),
             ("required", "Required"),
         ],
-        string="3DS Authentication",
+        string="Cielo 3DS Authentication",
         default="disabled",
         required=True,
         help="Disabled: the card is sent for authorization as is. Authenticate "
@@ -55,27 +55,27 @@ class PaymentProvider(models.Model):
         "card payment is only sent for authorization if 3DS authenticated it.",
     )
     cielo_3ds_client_id = fields.Char(
-        string="3DS Client Id",
+        string="Cielo 3DS Client Id",
         help="ClientId of the 3DS credentials, obtained on the Cielo site.",
         groups="base.group_system",
     )
     cielo_3ds_client_secret = fields.Char(
-        string="3DS Client Secret",
+        string="Cielo 3DS Client Secret",
         help="ClientSecret of the 3DS credentials, obtained on the Cielo site.",
         groups="base.group_system",
     )
     cielo_establishment_code = fields.Char(
-        string="Establishment Code",
+        string="Cielo Establishment Code",
         help="The code (EC) of the store at Cielo, 10 digits. Sent to the 3DS "
         "service when the access token is created.",
     )
     cielo_merchant_name = fields.Char(
-        string="Merchant Name",
+        string="Cielo Merchant Name",
         help="The name of the store as registered at Cielo, up to 25 "
         "characters. Defaults to the name of the company.",
     )
     cielo_mcc = fields.Char(
-        string="MCC",
+        string="Cielo MCC",
         size=4,
         help="The merchant category code registered at Cielo, 4 digits.",
     )
@@ -86,33 +86,33 @@ class PaymentProvider(models.Model):
             ("Bradesco2", "Bradesco2"),
             ("BancoDoBrasil3", "Banco do Brasil 3"),
         ],
-        string="Pix Provider",
+        string="Cielo Pix Provider",
         default="Cielo2",
         help="The Pix modality active for the CNPJ at Cielo.",
     )
     cielo_pix_expiration = fields.Integer(
-        string="Pix Validity (minutes)",
+        string="Cielo Pix Validity (minutes)",
         default=1440,
         help="How long the QR code of the checkout stays valid. Cielo accepts at "
         "most 24 hours (1440 minutes).",
     )
     cielo_boleto_provider = fields.Selection(
         selection=[("Bradesco2", "Bradesco"), ("BancoDoBrasil3", "Banco do Brasil")],
-        string="Boleto Bank",
+        string="Cielo Boleto Bank",
         default="Bradesco2",
     )
     cielo_boleto_days = fields.Integer(
-        string="Boleto Validity (days)",
+        string="Cielo Boleto Validity (days)",
         default=3,
         help="Days until the due date of a boleto issued at the checkout.",
     )
     cielo_boleto_instructions = fields.Char(
-        string="Boleto Instructions",
+        string="Cielo Boleto Instructions",
         help="Text printed on the boleto, up to 255 characters.",
     )
     cielo_invoice_charge = fields.Selection(
         selection=[("boleto", "Boleto"), ("pix", "Pix")],
-        string="Invoice Installments Charged By",
+        string="Cielo Invoice Installments Charged By",
         default="boleto",
         required=True,
         help="What this provider issues for each installment of an invoice whose "
