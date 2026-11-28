@@ -8,6 +8,7 @@ import requests
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import AsaasCommon
 
@@ -86,6 +87,7 @@ class TestProvider(AsaasCommon):
             with self.assertRaisesRegex(ValidationError, "communication"):
                 self.provider._asaas_make_request("/payments", payload={})
 
+    @mute_logger("odoo.addons.payment_asaas.models.payment_provider")
     def test_request_connection_error(self):
         with patch(REQUESTS, side_effect=requests.exceptions.ConnectionError()):
             with self.assertRaisesRegex(ValidationError, "connection"):

@@ -93,7 +93,7 @@ class TestTransaction(AsaasCommon):
     def test_unknown_customer_is_registered(self):
         tx = self._tx()
         calls = self._api_for_payment(
-            **{
+            extra={
                 ("GET", "/customers"): {"data": []},
                 ("POST", "/customers"): {"id": "cus_1"},
             }

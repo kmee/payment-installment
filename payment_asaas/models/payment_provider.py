@@ -22,14 +22,14 @@ class PaymentProvider(models.Model):
         selection_add=[("asaas", "Asaas")], ondelete={"asaas": "set default"}
     )
     asaas_api_key = fields.Char(
-        string="API Key",
+        string="Asaas API Key",
         help="The API key generated in the Asaas panel. Sandbox and production "
         "accounts are independent and have different keys.",
         required_if_provider="asaas",
         groups="base.group_system",
     )
     asaas_webhook_token = fields.Char(
-        string="Webhook Token",
+        string="Asaas Webhook Token",
         help="The authentication token registered in the Asaas webhook. Asaas "
         "sends it in the asaas-access-token header and notifications without it "
         "are refused.",
@@ -37,14 +37,14 @@ class PaymentProvider(models.Model):
         groups="base.group_system",
     )
     asaas_three_ds = fields.Boolean(
-        string="3D Secure",
+        string="Asaas 3D Secure",
         default=True,
         help="Authenticate card payments with the issuing bank (3D Secure). Asaas "
         "enables it per production account on request; untick it while it is "
         "not enabled.",
     )
     asaas_webhook_url = fields.Char(
-        string="Webhook URL", compute="_compute_asaas_webhook_url"
+        string="Asaas Webhook URL", compute="_compute_asaas_webhook_url"
     )
 
     # === COMPUTE METHODS === #
