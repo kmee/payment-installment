@@ -4,6 +4,7 @@
 from datetime import date
 
 from odoo.tests import tagged
+from odoo.tools import is_html_empty
 
 from odoo.addons.payment.tests.common import PaymentCommon
 
@@ -76,7 +77,7 @@ class TestPaymentGateway(PaymentCommon):
     def test_pix_and_boleto_on_the_status_page(self):
         tx = self._create_transaction("redirect", partner_id=self.payer.id)
         self.assertEqual(tx._l10n_br_payment_payer_data()["document"], "12345678909")
-        self.assertEqual(tx._l10n_br_payment_amount_cents(), int(tx.amount * 100))
+        self.assertEqual(tx._l10n_br_payment_amount_cents(), round(tx.amount * 100))
         tx._l10n_br_set_pix("00020126PIXCODE", txid="TX123", expiration="2026-12-01")
         tx._l10n_br_set_boleto(
             "23793381286000000000300000000400184340000011000",
@@ -93,7 +94,8 @@ class TestPaymentGateway(PaymentCommon):
         self.assertTrue(tx._l10n_br_shows_payment_instructions())
         html = str(
             self.env["ir.qweb"]._render(
-                "payment.state_header", {"tx": tx, "is_processing": False}
+                "payment.state_header",
+                {"tx": tx, "is_processing": False, "is_html_empty": is_html_empty},
             )
         )
         self.assertIn("o_l10n_br_payment_instructions", html)

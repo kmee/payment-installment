@@ -1,7 +1,7 @@
 /* Copyright 2026 KMEE
    License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). */
 
-import BoletoCopy from "@l10n_br_payment/js/boleto_copy";
+import BoletoCopy from "@l10n_br_payment/js/boleto_copy.esm";
 import publicWidget from "@web/legacy/js/public/public_widget";
 
 // Copy buttons of the "How to pay" card of the payment status page.
