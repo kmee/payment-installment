@@ -61,7 +61,7 @@ class TestCard(CieloCommon):
         fmt = self.env["payment.transaction"]._cielo_format_expiration_date
         self.assertEqual(fmt("01/30"), "01/2030")
         self.assertEqual(fmt("01 / 2031"), "01/2031")
-        for wrong in ("", "13/30", "1230x", "0"):
+        for wrong in ("", "13/30", "123", "0"):
             with self.assertRaises(ValidationError):
                 fmt(wrong)
 
