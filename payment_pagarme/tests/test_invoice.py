@@ -9,7 +9,13 @@ from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
-from .common import FETCH_PDF, REQUEST, boleto_charge, pix_charge
+from .common import (
+    FETCH_PDF,
+    REQUEST,
+    MuteExpectedLogs,
+    boleto_charge,
+    pix_charge,
+)
 
 
 def _answers(kind="boleto"):
@@ -29,7 +35,7 @@ def _answers(kind="boleto"):
 
 
 @tagged("post_install", "-at_install")
-class TestInvoiceCharges(AccountTestInvoicingCommon):
+class TestInvoiceCharges(MuteExpectedLogs, AccountTestInvoicingCommon):
     chart_template = "generic_coa"
 
     @classmethod

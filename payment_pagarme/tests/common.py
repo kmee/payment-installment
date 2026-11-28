@@ -3,6 +3,8 @@
 
 from unittest.mock import patch
 
+from odoo.tools import mute_logger
+
 from odoo.addons.payment.tests.common import PaymentCommon
 
 PROVIDER = "odoo.addons.payment_pagarme.models.payment_provider.PaymentProvider"
@@ -89,7 +91,25 @@ def order(charge, order_id="or_1", status=None):
     }
 
 
-class PagarmeCommon(PaymentCommon):
+# The tests cause on purpose the warnings these loggers write.
+EXPECTED_LOGGERS = (
+    "odoo.http",
+    "odoo.addons.payment_pagarme.models.payment_provider",
+    "odoo.addons.payment_pagarme.models.payment_transaction",
+    "odoo.addons.payment_pagarme.controllers.main",
+)
+
+
+class MuteExpectedLogs:
+    def setUp(self):
+        super().setUp()
+        for name in EXPECTED_LOGGERS:
+            muted = mute_logger(name)
+            muted.__enter__()
+            self.addCleanup(muted.__exit__, None, None, None)
+
+
+class PagarmeCommon(MuteExpectedLogs, PaymentCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
