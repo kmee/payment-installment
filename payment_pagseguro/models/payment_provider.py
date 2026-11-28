@@ -34,14 +34,14 @@ class PaymentProvider(models.Model):
         ondelete={PAGSEGURO: "set default"},
     )
     pagseguro_token = fields.Char(
-        string="API Token",
+        string="PagBank API Token",
         help="The token of the PagBank account (Vendas Online > Integracoes > Token). "
         "It also signs the notifications PagBank sends to the webhook.",
         required_if_provider=PAGSEGURO,
         groups="base.group_system",
     )
     pagseguro_public_key = fields.Char(
-        string="Card Public Key",
+        string="PagBank Card Public Key",
         readonly=True,
         copy=False,
         groups="base.group_system",
@@ -49,13 +49,13 @@ class PaymentProvider(models.Model):
         "the first payment and kept.",
     )
     pagseguro_soft_descriptor = fields.Char(
-        string="Soft Descriptor",
+        string="PagBank Soft Descriptor",
         help="Name on the card statement of the payer. PagBank limits it to 17 "
         "characters.",
     )
     pagseguro_3ds = fields.Selection(
         selection=THREEDS_MODES,
-        string="3D Secure",
+        string="PagBank 3D Secure",
         default="disabled",
         required=True,
         help="Authentication of the card holder by the PagBank SDK (the account "
@@ -65,23 +65,23 @@ class PaymentProvider(models.Model):
         "Required: a card that is not authenticated is refused.",
     )
     pagseguro_pix_expiration = fields.Integer(
-        string="Pix Validity (minutes)",
+        string="PagBank Pix Validity (minutes)",
         default=1440,
         help="How long a Pix QR code of the checkout can be paid.",
     )
     pagseguro_boleto_days = fields.Integer(
-        string="Boleto Due Days",
+        string="PagBank Boleto Due Days",
         default=3,
         help="Days from the checkout to the due date of a boleto.",
     )
     pagseguro_boleto_expiration_days = fields.Integer(
-        string="Boleto Expiration Days",
+        string="PagBank Boleto Expiration Days",
         default=30,
         help="`days_until_expiration` of the boleto sent to PagBank.",
     )
     pagseguro_installment_method = fields.Selection(
         selection=[("boleto", "Boleto"), ("pix", "Pix")],
-        string="Invoice Installments",
+        string="PagBank Invoice Installments",
         default="boleto",
         required=True,
         help="What each installment of an invoice is charged with when the payment "
