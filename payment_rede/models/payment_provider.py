@@ -59,25 +59,25 @@ class PaymentProvider(models.Model):
         selection_add=[("rede", "Rede")], ondelete={"rede": "set default"}
     )
     rede_pv = fields.Char(
-        string="PV (Affiliation)",
+        string="Rede PV (Affiliation)",
         help="Establishment code of the Rede account (the OAuth client id).",
         required_if_provider="rede",
         groups="base.group_system",
     )
     rede_integration_key = fields.Char(
-        string="Integration Key",
+        string="Rede Integration Key",
         help="Integration key generated on the Use Rede portal, menu Para vender > "
         "e-commerce > Chave de integracao (the OAuth client secret).",
         required_if_provider="rede",
         groups="base.group_system",
     )
     rede_soft_descriptor = fields.Char(
-        string="Soft Descriptor",
+        string="Rede Soft Descriptor",
         size=const.MAX_SOFT_DESCRIPTOR_SIZE,
         help="Text printed on the card statement of the payer.",
     )
     rede_reference_prefix = fields.Char(
-        string="Reference Prefix",
+        string="Rede Reference Prefix",
         default="ODOO",
         size=6,
         help="Letters and digits put before the transaction number in the order code "
@@ -90,25 +90,25 @@ class PaymentProvider(models.Model):
             ("optional", "On, go on without it when it fails"),
             ("required", "On, decline when it fails"),
         ],
-        string="3D Secure",
+        string="Rede 3D Secure",
         default="off",
         required=True,
         help="Authentication of the cardholder by the issuer. The service must be "
         "hired on the Use Rede portal (Para vender > e-commerce > 3DS).",
     )
     rede_pix_expiration_minutes = fields.Integer(
-        string="Pix Validity (minutes)",
+        string="Rede Pix Validity (minutes)",
         default=1440,
         help="How long the Pix QR code can be paid. Rede accepts up to 15 days.",
     )
     rede_webhook_token = fields.Char(
-        string="Webhook Token",
+        string="Rede Webhook Token",
         help="Optional. When filled, the Pix notifications must send it in the "
         "Authorization header.",
         groups="base.group_system",
     )
     rede_webhook_url = fields.Char(
-        string="Webhook URL", compute="_compute_rede_webhook_url"
+        string="Rede Webhook URL", compute="_compute_rede_webhook_url"
     )
 
     _sql_constraints = [
