@@ -20,7 +20,7 @@ meant to leave this repository once they are merged upstream.
 | `payment_installment` | `payment` (Odoo) | OCA/account-payment |
 | `account_payment_installment` | `account_payment` (Odoo), `payment_installment` | OCA/account-payment |
 | `account_card_receivable` | `account_payment_installment` | OCA/account-payment |
-| `sale_payment_installment` | `sale` (Odoo), `payment_installment` | OCA/sale-workflow |
+| `sale_payment_installment` | `sale` (Odoo), `account_payment_installment` | OCA/sale-workflow |
 | `l10n_br_sale_payment_installment` | `l10n_br_sale` (OCA/l10n-brazil), `sale_payment_installment` | OCA/l10n-brazil |
 
 Where the dependencies come from:
