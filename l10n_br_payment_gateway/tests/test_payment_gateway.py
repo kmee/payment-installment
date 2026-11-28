@@ -4,6 +4,7 @@
 from datetime import date
 
 from odoo.tests import tagged
+from odoo.tools import is_html_empty
 
 from odoo.addons.payment.tests.common import PaymentCommon
 
@@ -93,7 +94,8 @@ class TestPaymentGateway(PaymentCommon):
         self.assertTrue(tx._l10n_br_shows_payment_instructions())
         html = str(
             self.env["ir.qweb"]._render(
-                "payment.state_header", {"tx": tx, "is_processing": False}
+                "payment.state_header",
+                {"tx": tx, "is_processing": False, "is_html_empty": is_html_empty},
             )
         )
         self.assertIn("o_l10n_br_payment_instructions", html)
