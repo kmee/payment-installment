@@ -23,7 +23,7 @@ class PaymentProvider(models.Model):
         selection_add=[("cielo", "Cielo")], ondelete={"cielo": "set default"}
     )
     cielo_merchant_id = fields.Char(
-        string="Cielo Merchant Id",
+        string="Cielo Merchant ID",
         help="The store identifier provided by Cielo, in the GUID format.",
         required_if_provider="cielo",
         groups="base.group_system",
