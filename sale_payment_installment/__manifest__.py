@@ -10,7 +10,7 @@
     "license": "AGPL-3",
     "development_status": "Beta",
     "maintainers": ["mileo"],
-    "depends": ["sale", "payment_installment"],
+    "depends": ["sale", "account_payment_installment"],
     "data": [
         "data/product_data.xml",
         "views/payment_installment_plan_views.xml",
