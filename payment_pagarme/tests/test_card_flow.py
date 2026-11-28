@@ -230,7 +230,7 @@ class TestThreeDS(PagarmeCommon):
 @tagged("post_install", "-at_install")
 class TestCaptureVoidRefund(PagarmeCommon):
     def _authorized(self, **values):
-        self.provider.capture_manual = True
+        self.provider.capture_manually = True
         tx = self._tx("card", **values)
         charge = card_charge(
             100000, status="pending", last_status="authorized_pending_capture"

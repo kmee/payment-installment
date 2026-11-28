@@ -184,7 +184,7 @@ class PaymentTransaction(models.Model):
         credit_card = {
             "installments": self.installments,
             "operation_type": "auth_only"
-            if provider.capture_manual
+            if provider.capture_manually
             else "auth_and_capture",
             "card_token": card_token,
             # The billing address is not part of the token.

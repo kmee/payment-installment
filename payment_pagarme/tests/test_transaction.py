@@ -94,7 +94,7 @@ class TestPayload(PagarmeCommon):
 
     def test_card_payload_single_installment_manual_capture(self):
         self.provider.write(
-            {"capture_manual": True, "pagarme_statement_descriptor": "MYSHOP"}
+            {"capture_manually": True, "pagarme_statement_descriptor": "MYSHOP"}
         )
         tx = self._tx("card")
         credit_card = tx._pagarme_prepare_order_payload("token_abc")["payments"][0][
@@ -239,11 +239,17 @@ class TestPixAndBoleto(PagarmeCommon):
             patch(FETCH_PDF, return_value=None),
         ):
             tx._get_processing_values()
-        with self._mock(order(boleto_charge(100000, status="paid"))), patch(FETCH_PDF):
+        with (
+            self._mock(order(boleto_charge(100000, status="paid"))),
+            patch(FETCH_PDF, return_value=None),
+        ):
             tx._pagarme_refresh()
         self.assertEqual(tx.state, "done")
         # Seen twice: the second one changes nothing.
-        with self._mock(order(boleto_charge(100000, status="paid"))), patch(FETCH_PDF):
+        with (
+            self._mock(order(boleto_charge(100000, status="paid"))),
+            patch(FETCH_PDF, return_value=None),
+        ):
             tx._pagarme_refresh()
         self.assertEqual(tx.state, "done")
 
