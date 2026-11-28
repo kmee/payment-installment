@@ -419,18 +419,35 @@ an interest account, those options are not offered on invoices.</li>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
+<p><strong>The plan.</strong> Besides the providers, the plan lists the journals of the
+card payments registered by hand. An option can have its interest
+charged by the company (here 12x at 10%); such options need the
+<em>Interest Account</em> of the plan to be offered on invoices.</p>
+<p><img alt="Installment plan with journals and interest account" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/plan.png" /></p>
 <p><strong>Payment registered by hand.</strong> On an invoice, click <em>Pay</em> and choose a
-journal of the plan: the wizard shows <em>Installments</em> and the card
-fields. Leave <em>Installments</em> empty for a single installment.</p>
-<p><strong>Payment online.</strong> On the invoice portal or a payment link of the
-invoice, the payer picks the number of installments in the payment form.
-The payment created for the transaction gets the installments and the
-card data.</p>
-<p><strong>Interest charged by the company.</strong> With such an option, an invoice of
-1,200.00 paid in 12 installments at 10% gives a payment of 1,320.00. Its
-journal entry receives 1,320.00, settles the 1,200.00 of the invoice and
-credits 120.00 to the interest account. The option is only offered when
-the whole amount due is paid; a partial payment keeps the other options.</p>
+journal of the plan: the wizard asks for the number of installments and
+the card data printed on the terminal receipt. Leave <em>Installments</em>
+empty for a single installment.</p>
+<p><img alt="Register payment wizard" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/register_wizard.png" /></p>
+<p>The payment keeps what was chosen. With interest charged by the card
+issuer (10x at 8%), the payment keeps the amount of the invoice and
+<em>Amount Charged</em> shows what the card holder pays to the issuer.</p>
+<p><img alt="Payment with interest charged by the issuer" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/payment_issuer.png" /></p>
+<p><strong>Interest charged by the company on an invoice.</strong> The invoice is
+already posted and is not changed: the customer pays the invoice plus
+the interest. On the invoice portal, or on a payment link of the
+invoice, the selector shows the total with the interest:</p>
+<p><img alt="Installment selector on the invoice portal" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/invoice_selector.png" /></p>
+<p>Once paid, the invoice shows as paid for its own amount:</p>
+<p><img alt="Invoice paid on the portal" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/invoice_paid.png" /></p>
+<p>The same option chosen in the wizard gives a payment of 1,320.00 for an
+invoice of 1,200.00:</p>
+<p><img alt="Payment with interest charged by the company" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/payment_interest.png" /></p>
+<p>Its journal entry receives 1,320.00, settles the 1,200.00 of the invoice
+and credits the 120.00 of interest to the interest account of the plan:</p>
+<p><img alt="Journal entry of the payment" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/interest_entry.png" /></p>
+<p>The option is only offered when the whole amount due is paid; a partial
+payment keeps the other options.</p>
 </div>
 <div class="section" id="bug-tracker">
 <h1><a class="toc-backref" href="#toc-entry-3">Bug Tracker</a></h1>

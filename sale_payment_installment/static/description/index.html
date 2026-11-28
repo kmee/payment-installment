@@ -415,18 +415,23 @@ your accountant).</li>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
-<p>The customer opens the sales order on the portal (or reaches the payment
-step of the eCommerce checkout), picks the payment method and the number
-of installments, and pays.</p>
-<ul class="simple">
-<li>With an option charged by the company, the payer is charged the order
-total plus the interest. When the payment is authorized or done, the
-order gets a line such as <em>Installment Surcharge (12x)</em> and is
-confirmed.</li>
-<li>With any other option, the order is left alone.</li>
-<li>Paying again after an abandoned or refused payment starts from the
-same order: nothing was added to it.</li>
-</ul>
+<p><strong>The plan.</strong> The option whose interest the company charges (set in
+<em>Account Payment Installments</em>) uses the <em>Surcharge Product</em> of the
+plan: its income account receives the interest.</p>
+<p><img alt="Installment plan with the surcharge product" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/sale_payment_installment/static/description/plan.png" /></p>
+<p><strong>Paying the order.</strong> The customer opens the quotation on the portal (or
+reaches the payment step of the eCommerce checkout) and picks the number
+of installments. With an option charged by the company, the selector
+shows the order total plus the interest, and that is what the payer is
+charged. The order itself is not changed yet.</p>
+<p><img alt="Installment selector on the order portal" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/sale_payment_installment/static/description/selector.png" /></p>
+<p>When the payment is authorized or done, the surcharge line is added to
+the order and the order is confirmed: its total is what was paid.</p>
+<p><img alt="Order paid on the portal" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/sale_payment_installment/static/description/order_paid_portal.png" /></p>
+<p><img alt="Sales order with the surcharge line" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/sale_payment_installment/static/description/order_surcharge.png" /></p>
+<p>An abandoned or refused payment leaves the order as it was, and a new
+attempt starts from the same total. With any other option, the order is
+left alone.</p>
 <p>The options charged by the company are only offered when the whole order
 is being paid and has no payment yet. A down payment or a partial
 payment keeps the other options. A copied order does not copy the

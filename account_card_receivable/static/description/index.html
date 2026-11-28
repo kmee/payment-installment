@@ -428,13 +428,24 @@ waits before being moved to the acquirer.</li>
 </div>
 <div class="section" id="usage">
 <h1><a class="toc-backref" href="#toc-entry-2">Usage</a></h1>
-<p>Payments in a journal of the acquirer open the receivables by
-themselves. They are listed in <em>Accounting &gt; Customers &gt; Card
-Receivables</em>.</p>
-<p>To settle them, create a statement (<em>Accounting &gt; Customers &gt; Acquirer
-Statements</em>), import the file or type the lines, and click <em>Match</em>. Each
-line tells what was found. Click <em>Reconcile</em> to post the lines that are
-matched and already paid.</p>
+<p><strong>The acquirer.</strong> Its accounts and the rules of the contract: per kind
+of payment and range of installments, the fee, the days to the first
+settlement, the interval and whether the sale is paid at once.</p>
+<p><img alt="Card acquirer and its rules" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_card_receivable/static/description/acquirer.png" /></p>
+<p><strong>The receivables.</strong> Payments in a journal of the acquirer open the
+receivables by themselves, one per settlement the acquirer will make.
+Below, a sale of 1,200.00 in 3x financed by the company opens three
+receivables of 400.00, one a month; a sale in 10x financed by the issuer
+opens a single one, paid at once. They are listed in <em>Accounting &gt;
+Customers &gt; Card Receivables</em>.</p>
+<p><img alt="Card receivables" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_card_receivable/static/description/receivables.png" /></p>
+<p><strong>The statement.</strong> Create a statement (<em>Accounting &gt; Customers &gt;
+Acquirer Statements</em>), import the file or type the lines, and click
+<em>Match</em>. Each line tells what was found; a line that matches no open
+receivable is left out and explained, never reconciled with a
+difference. Click <em>Reconcile</em> to post the lines that are matched and
+already paid.</p>
+<p><img alt="Acquirer statement after matching" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_card_receivable/static/description/statement.png" /></p>
 <p>The file is a CSV with the columns <tt class="docutils literal">type</tt>, <tt class="docutils literal">payment_date</tt>,
 <tt class="docutils literal">sale_date</tt>, <tt class="docutils literal">establishment</tt>, <tt class="docutils literal">reference</tt>, <tt class="docutils literal">authorization</tt>,
 <tt class="docutils literal">brand</tt>, <tt class="docutils literal">installment</tt>, <tt class="docutils literal">installment_count</tt>, <tt class="docutils literal">gross</tt>, <tt class="docutils literal">fee</tt>,

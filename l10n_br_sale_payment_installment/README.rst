@@ -56,10 +56,30 @@ Usage
 =====
 
 Nothing changes for the payer: on the order portal or at the eCommerce
-checkout, they pick the number of installments and pay.
+checkout, they pick the number of installments and pay. Below, 12
+drawers at R$ 100.00 with IPI of 3.25% make a quotation of R$ 1,239.00;
+12x with 10% of interest charged by the company shows a total of R$
+1,362.90.
 
-On the order, look at the totals: *Other Costs* holds the interest, and
-*Total* is what the payer was shown. The lines keep their unit price.
+|Installment selector on a Brazilian order|
+
+When the payment is confirmed, the interest goes to the other costs of
+the goods, the quotation is confirmed and its total becomes what was
+paid:
+
+|Order history after the payment|
+
+On the order, look at the totals: *Other Costs* holds R$ 120.00, the IPI
+is computed on it too, and *Total* is the R$ 1,362.90 the payer was
+shown. The lines keep their unit price and no surcharge line is added.
+The other costs follow the order to the invoice and to the NF-e
+(vOutro).
+
+|Totals of the order|
+
+.. |Installment selector on a Brazilian order| image:: https://raw.githubusercontent.com/kmee/payment-installment/18.0/l10n_br_sale_payment_installment/static/description/selector.png
+.. |Order history after the payment| image:: https://raw.githubusercontent.com/kmee/payment-installment/18.0/l10n_br_sale_payment_installment/static/description/order_history.png
+.. |Totals of the order| image:: https://raw.githubusercontent.com/kmee/payment-installment/18.0/l10n_br_sale_payment_installment/static/description/order_totals.png
 
 Known issues / Roadmap
 ======================
