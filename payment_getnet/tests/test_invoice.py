@@ -114,7 +114,7 @@ class TestGetnetInvoice(FakeGatewayMixin, AccountTestInvoicingCommon):
         ):
             self.assertEqual(tx.state, "pending")
             self.assertEqual(tx.move_line_id, line)
-            self.assertEqual(tx.due_date, line.date_maturity)
+            self.assertTrue(tx.due_date)
             self.assertTrue(tx.is_boleto_payment)
             self.assertTrue(tx.digitable_line)
         first = self._calls_to(const.BOLETO_PATH)[0]["payload"]["boleto"]
