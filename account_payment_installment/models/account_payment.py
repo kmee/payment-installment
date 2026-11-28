@@ -22,7 +22,13 @@ class AccountPayment(models.Model):
         store=True,
         readonly=False,
         copy=False,
-        help="The amount plus the interest paid by the customer to the card " "issuer.",
+        help="What the customer pays: the amount, plus the interest when the "
+        "card issuer charges it.",
+    )
+    installment_interest_charged_by = fields.Selection(
+        selection=[("provider", "Provider"), ("merchant", "Company")],
+        string="Interest Charged By",
+        copy=False,
     )
     installment_amount = fields.Monetary(
         compute="_compute_installment_amount", store=True, copy=False
@@ -36,12 +42,18 @@ class AccountPayment(models.Model):
         ),
     ]
 
-    @api.depends("amount", "installment_interest_amount", "installment_interest_bearer")
+    @api.depends(
+        "amount",
+        "installment_interest_amount",
+        "installment_interest_bearer",
+        "installment_interest_charged_by",
+    )
     def _compute_amount_charged(self):
         for payment in self:
             interest = (
                 payment.installment_interest_amount
                 if payment.installment_interest_bearer == "customer"
+                and payment.installment_interest_charged_by != "merchant"
                 else 0.0
             )
             payment.amount_charged = payment.currency_id.round(

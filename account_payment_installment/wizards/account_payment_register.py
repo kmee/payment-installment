@@ -41,13 +41,25 @@ class AccountPaymentRegister(models.TransientModel):
             if wizard.installment_plan_line_id.plan_id != wizard.installment_plan_id:
                 wizard.installment_plan_line_id = False
 
+    def _can_take_installment_surcharge(self):
+        self.ensure_one()
+        invoices = self.line_ids.move_id
+        return bool(
+            len(invoices) == 1
+            and self.installment_plan_id.interest_account_id
+            and invoices._can_take_installment_surcharge(self.amount)
+        )
+
     def _get_installment_payment_values(self):
         self.ensure_one()
         values = self._get_card_values()
         line = self.installment_plan_line_id
         if not line:
             return values
-        options = line.plan_id._get_options(self.amount, self.currency_id)
+        plan = line.plan_id.with_context(
+            installment_allow_surcharge=self._can_take_installment_surcharge()
+        )
+        options = plan._get_options(self.amount, self.currency_id)
         option = next(
             (opt for opt in options if opt["installments"] == line.installments), None
         )
@@ -65,12 +77,33 @@ class AccountPaymentRegister(models.TransientModel):
                 "installments": option["installments"],
                 "installment_interest_amount": option["interest_amount"],
                 "installment_interest_bearer": option["interest_bearer"],
+                "installment_interest_charged_by": option.get("interest_charged_by"),
             }
         )
         return values
 
     def _create_payment_vals_from_wizard(self, batch_result):
         payment_vals = super()._create_payment_vals_from_wizard(batch_result)
-        if self.payment_type == "inbound":
-            payment_vals.update(self._get_installment_payment_values())
+        if self.payment_type != "inbound":
+            return payment_vals
+        values = self._get_installment_payment_values()
+        payment_vals.update(values)
+        if values.get("installment_interest_charged_by") == "merchant":
+            interest = values["installment_interest_amount"]
+            payment_vals["amount"] = self.currency_id.round(self.amount + interest)
+            payment_vals["write_off_line_vals"] = [
+                *payment_vals.get("write_off_line_vals", []),
+                {
+                    "name": _("Installment interest (%sx)", values["installments"]),
+                    "account_id": self.installment_plan_id.interest_account_id.id,
+                    "partner_id": self.partner_id.id,
+                    "amount_currency": -interest,
+                    "balance": -self.currency_id._convert(
+                        interest,
+                        self.company_id.currency_id,
+                        self.company_id,
+                        self.payment_date,
+                    ),
+                },
+            ]
         return payment_vals
