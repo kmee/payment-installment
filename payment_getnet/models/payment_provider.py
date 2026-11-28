@@ -25,52 +25,54 @@ class PaymentProvider(models.Model):
         selection_add=[("getnet", "Getnet")], ondelete={"getnet": "set default"}
     )
     getnet_client_id = fields.Char(
-        string="Client ID",
+        string="Getnet Client ID",
         required_if_provider="getnet",
         groups="base.group_system",
     )
     getnet_client_secret = fields.Char(
-        string="Client Secret",
+        string="Getnet Client Secret",
         required_if_provider="getnet",
         groups="base.group_system",
     )
-    getnet_seller_id = fields.Char(string="Seller ID", required_if_provider="getnet")
+    getnet_seller_id = fields.Char(
+        string="Getnet Seller ID", required_if_provider="getnet"
+    )
     getnet_soft_descriptor = fields.Char(
-        string="Statement Descriptor",
+        string="Getnet Statement Descriptor",
         size=22,
         help="Text printed on the card statement of the payer.",
     )
     getnet_boleto_days = fields.Integer(
-        string="Boleto Due Days",
+        string="Getnet Boleto Due Days",
         default=3,
         help="Days between the checkout and the due date of a boleto.",
     )
     getnet_pix_expiration = fields.Integer(
-        string="Pix Validity (minutes)",
+        string="Getnet Pix Validity (minutes)",
         default=30,
         help="Minutes the Pix QR code of the checkout stays valid.",
     )
     getnet_invoice_charge = fields.Selection(
         selection=[("boleto", "Boleto"), ("pix", "Pix")],
-        string="Invoice Charge",
+        string="Getnet Invoice Charge",
         default="boleto",
         required=True,
         help="What is issued for each installment of an invoice posted with a "
         "payment mode of this provider.",
     )
     getnet_confirm_notifications = fields.Boolean(
-        string="Confirm Notifications",
+        string="Getnet Confirm Notifications",
         help="Ask Getnet for the payment before believing a notification. The "
         "notification of Getnet carries no signature, so this protects against a "
         "forged one. Not validated in the sandbox.",
     )
     getnet_3ds_script_url = fields.Char(
-        string="3DS Script URL",
+        string="Getnet 3DS Script URL",
         help="Address of the getnet_3ds.js file that Getnet gives to the "
         "merchant. Empty: the card is sent without a 3DS authentication.",
     )
     getnet_3ds_backend_url = fields.Char(
-        string="3DS Back-end URL",
+        string="Getnet 3DS Back-end URL",
         help="Address of the merchant service that answers the 3DS script "
         "(gn3ds_merchantBackEndUrl of the Getnet manual).",
     )
