@@ -153,7 +153,11 @@ class CieloCommon(PaymentCommon):
 
         :return: The mock of the request to Cielo.
         """
-        with patch(REQUEST, return_value=response or sale_response()) as request:
+        if response is None:
+            response = sale_response(
+                Installments=tx.installments, Amount=tx._cielo_amount_cents()
+            )
+        with patch(REQUEST, return_value=response) as request:
             content = tx._cielo_create_sale(card_data=self.card_data, **kwargs)
             tx._handle_notification_data("cielo", {"response": content})
         return request

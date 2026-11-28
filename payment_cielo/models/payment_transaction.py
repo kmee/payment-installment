@@ -233,8 +233,7 @@ class PaymentTransaction(models.Model):
                 )
             )
 
-    @staticmethod
-    def _cielo_format_expiration_date(card_expiry):
+    def _cielo_format_expiration_date(self, card_expiry):
         """Return the expiration date in the `MM/YYYY` format expected by Cielo.
 
         Both `MM/YY` and `MM/YYYY` are accepted, with or without spaces.

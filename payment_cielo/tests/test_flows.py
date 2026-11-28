@@ -220,6 +220,7 @@ class TestFlows(CieloCommon, PaymentHttpCommon):
         request.assert_not_called()
         self.assertEqual(tx.state, "pending")
 
+    @mute_logger("odoo.addons.payment_cielo.controllers.main")
     def test_webhook_rejects_what_it_cannot_use(self):
         with patch(REQUEST) as request:
             self.assertEqual(self._notify({"ChangeType": 1}).status_code, 400)

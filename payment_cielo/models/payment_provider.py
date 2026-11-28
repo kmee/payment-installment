@@ -235,8 +235,7 @@ class PaymentProvider(models.Model):
 
         return self._cielo_parse_response(response)
 
-    @staticmethod
-    def _cielo_parse_response(response):
+    def _cielo_parse_response(self, response):
         if not response.content:  # Cielo answers with an empty body on some calls.
             return {}
         try:
