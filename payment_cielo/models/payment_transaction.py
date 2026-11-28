@@ -131,12 +131,11 @@ class PaymentTransaction(models.Model):
 
         :raise UserError: If the transaction is not linked to a token.
         """
+        if self.provider_code == "cielo" and not self.token_id:
+            raise UserError(_("Cielo: The transaction is not linked to a token."))
         super()._send_payment_request()
         if self.provider_code != "cielo":
             return
-
-        if not self.token_id:
-            raise UserError(_("Cielo: The transaction is not linked to a token."))
 
         response_content = self._cielo_create_sale()
         self._handle_notification_data("cielo", {"response": response_content})
