@@ -30,7 +30,6 @@ class PaymentProvider(models.Model):
         groups="base.group_system",
     )
     getnet_client_secret = fields.Char(
-        string="Getnet Client Secret",
         required_if_provider="getnet",
         groups="base.group_system",
     )
@@ -54,14 +53,12 @@ class PaymentProvider(models.Model):
     )
     getnet_invoice_charge = fields.Selection(
         selection=[("boleto", "Boleto"), ("pix", "Pix")],
-        string="Getnet Invoice Charge",
         default="boleto",
         required=True,
         help="What is issued for each installment of an invoice posted with a "
         "payment mode of this provider.",
     )
     getnet_confirm_notifications = fields.Boolean(
-        string="Getnet Confirm Notifications",
         help="Ask Getnet for the payment before believing a notification. The "
         "notification of Getnet carries no signature, so this protects against a "
         "forged one. Not validated in the sandbox.",
