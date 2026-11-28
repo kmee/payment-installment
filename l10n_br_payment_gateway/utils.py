@@ -6,9 +6,12 @@ import re
 # Keys whose value never goes to a log: card data, documents and contact data.
 DROPPED_KEYS = {
     "cvv",
+    "ccv",
+    "cvc",
     "securitycode",
     "security_code",
     "cardholder",
+    "cardholder_name",
     "holder",
     "holdername",
     "holder_name",
@@ -16,6 +19,8 @@ DROPPED_KEYS = {
     "expiration_date",
     "exp_month",
     "exp_year",
+    "expiration_month",
+    "expiration_year",
     "expirationmonth",
     "expirationyear",
     "encrypted",
@@ -23,14 +28,23 @@ DROPPED_KEYS = {
     "email",
     "identity",
     "document",
+    "document_number",
     "tax_id",
     "cpf",
     "cnpj",
     "cpfcnpj",
     "phone",
     "phones",
+    "phone_number",
     "address",
     "billing_address",
+    "mobilephone",
+    "mobile_phone",
+    "postalcode",
+    "postal_code",
+    "zip_code",
+    "birthdate",
+    "birth_date",
 }
 # Keys kept with the last four digits only.
 MASKED_KEYS = {
@@ -40,6 +54,9 @@ MASKED_KEYS = {
     "token",
     "cardtoken",
     "card_token",
+    "creditcardnumber",
+    "creditcardtoken",
+    "number_token",
 }
 
 
