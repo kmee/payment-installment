@@ -162,6 +162,18 @@ class PaymentInstallmentPlanLine(models.Model):
         "interest.",
     )
 
+    @api.depends("installments", "interest_percent", "interest_bearer")
+    def _compute_display_name(self):
+        for line in self:
+            if line.interest_percent and line.interest_bearer == "customer":
+                line.display_name = _(
+                    "%(count)sx (+%(rate)s%%)",
+                    count=line.installments,
+                    rate=line.interest_percent,
+                )
+            else:
+                line.display_name = _("%(count)sx", count=line.installments)
+
     @api.constrains("installments", "interest_percent")
     def _check_installments(self):
         for line in self:

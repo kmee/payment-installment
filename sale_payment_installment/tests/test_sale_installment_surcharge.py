@@ -70,8 +70,8 @@ class TestSaleInstallmentSurcharge(AccountPaymentCommon, SaleCommon, PaymentHttp
         )
 
     def _options(self, amount, sale_order_id=None):
-        options = self.provider._get_sale_installment_options(
-            self.payment_method, amount, self.currency, sale_order_id
+        options = self.provider._get_document_installment_options(
+            self.payment_method, amount, self.currency, sale_order_id=sale_order_id
         )
         return [o["installments"] for o in options]
 

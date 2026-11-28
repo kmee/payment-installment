@@ -22,12 +22,9 @@ Account Payment Installments
 
 |badge1| |badge2| |badge3|
 
-A card payment is not always made through a payment provider connected
-to Odoo. The customer may pay on a card terminal that stands on the
-counter, and someone registers the payment afterwards, on the invoice.
-
-This module brings the installments and the card data to the payments of
-accounting, with the same fields as the online transactions:
+This module brings the installments to invoices and to the payments of
+accounting, whether the customer pays online or on a card terminal that
+is not connected to Odoo:
 
 - an installment plan can be linked to journals, so that it serves
   payments registered by hand;
@@ -35,27 +32,51 @@ accounting, with the same fields as the online transactions:
   installments, the acquirer reference (NSU), the authorization code and
   the card brand, when the journal has a plan;
 - the payment created for an online transaction inherits what the
-  transaction knows.
+  transaction knows;
+- an option of the plan can have its interest charged by the company.
+  When a posted invoice is paid in full with that option, online or by
+  hand, the customer pays the invoice plus the interest: the payment
+  settles the invoice and the interest is posted to the interest account
+  of the plan. The invoice is not changed.
 
-The payment keeps the amount of the invoice. Interest charged by the
-card issuer is recorded for information only.
+Interest charged by the card issuer does not go through the company: it
+is recorded on the payment for information. Interest borne by the
+company is part of what the card acquirer charges (see *Account Card
+Receivable*).
 
 **Table of contents**
 
 .. contents::
    :local:
 
+Configuration
+=============
+
+1. Open an installment plan (*Configuration > Online Payments >
+   Installment Plans*).
+2. Add the journals of the card payments registered by hand.
+3. To charge interest on invoices, set *Interest Charged By* to
+   *Company* on the options concerned and choose the *Interest Account*
+   of the plan (financial income, according to your accountant). Without
+   an interest account, those options are not offered on invoices.
+
 Usage
 =====
 
-1. Open an installment plan (*Configuration > Online Payments >
-   Installment Plans*) and add the journals of the card payments.
-2. On an invoice, click *Pay* and choose one of those journals: the
-   wizard shows *Installments* and the card fields.
-3. Leave *Installments* empty for a single installment.
+**Payment registered by hand.** On an invoice, click *Pay* and choose a
+journal of the plan: the wizard shows *Installments* and the card
+fields. Leave *Installments* empty for a single installment.
 
-A payment made online gets the installments and the card data of its
-transaction.
+**Payment online.** On the invoice portal or a payment link of the
+invoice, the payer picks the number of installments in the payment form.
+The payment created for the transaction gets the installments and the
+card data.
+
+**Interest charged by the company.** With such an option, an invoice of
+1,200.00 paid in 12 installments at 10% gives a payment of 1,320.00. Its
+journal entry receives 1,320.00, settles the 1,200.00 of the invoice and
+credits 120.00 to the interest account. The option is only offered when
+the whole amount due is paid; a partial payment keeps the other options.
 
 Bug Tracker
 ===========

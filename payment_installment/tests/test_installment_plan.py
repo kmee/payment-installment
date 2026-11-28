@@ -114,6 +114,8 @@ class TestInstallmentPlan(InstallmentCommon):
             self.assertEqual(self._options(), [])
 
     def test_option_lines(self):
+        names = self.plan.line_ids.sorted("installments").mapped("display_name")
+        self.assertEqual(names, ["2x", "3x", "6x", "12x (+10.0%)"])
         with self.assertRaises(ValidationError):
             self.plan.line_ids = [Command.create({"installments": 1})]
         with self.assertRaises(ValidationError):

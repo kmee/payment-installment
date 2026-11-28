@@ -1,9 +1,6 @@
-A card payment is not always made through a payment provider connected to Odoo.
-The customer may pay on a card terminal that stands on the counter, and someone
-registers the payment afterwards, on the invoice.
-
-This module brings the installments and the card data to the payments of
-accounting, with the same fields as the online transactions:
+This module brings the installments to invoices and to the payments of
+accounting, whether the customer pays online or on a card terminal that is not
+connected to Odoo:
 
 - an installment plan can be linked to journals, so that it serves payments
   registered by hand;
@@ -11,7 +8,13 @@ accounting, with the same fields as the online transactions:
   installments, the acquirer reference (NSU), the authorization code and the
   card brand, when the journal has a plan;
 - the payment created for an online transaction inherits what the transaction
-  knows.
+  knows;
+- an option of the plan can have its interest charged by the company. When a
+  posted invoice is paid in full with that option, online or by hand, the
+  customer pays the invoice plus the interest: the payment settles the invoice
+  and the interest is posted to the interest account of the plan. The invoice
+  is not changed.
 
-The payment keeps the amount of the invoice. Interest charged by the card
-issuer is recorded for information only.
+Interest charged by the card issuer does not go through the company: it is
+recorded on the payment for information. Interest borne by the company is part
+of what the card acquirer charges (see *Account Card Receivable*).

@@ -70,7 +70,14 @@ class TestPaymentFlows(InstallmentCommon, PaymentHttpCommon):
             if (!radio.checked) {{
                 radio.click();
             }}
-            option.querySelector('select[name="o_payment_installments"]').value = "3";
+            const pick = () => {{
+                const select = option.querySelector(
+                    'select[name="o_payment_installments"]'
+                );
+                select.value = "3";
+                select.dispatchEvent(new Event("change", {{ bubbles: true }}));
+                setTimeout(pay, 200);
+            }};
             const pay = () => {{
                 const button = document.querySelector(
                     '[name="o_payment_submit_button"]'
@@ -81,7 +88,7 @@ class TestPaymentFlows(InstallmentCommon, PaymentHttpCommon):
                     button.click();
                 }}
             }};
-            setTimeout(pay, 200);
+            setTimeout(pick, 1000);
         """
         ready = (
             "Boolean(document.querySelector("

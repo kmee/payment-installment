@@ -15,6 +15,18 @@
             <field name="provider_ids" position="after">
                 <field name="journal_ids" widget="many2many_tags" />
             </field>
+            <field name="min_installment_amount" position="after">
+                <field name="interest_account_id" />
+            </field>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='interest_bearer']"
+                position="after"
+            >
+                <field
+                    name="interest_charged_by"
+                    invisible="not interest_percent or interest_bearer != 'customer'"
+                />
+            </xpath>
         </field>
     </record>
 

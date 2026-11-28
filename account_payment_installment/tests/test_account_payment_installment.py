@@ -32,8 +32,18 @@ class TestAccountPaymentInstallment(AccountTestInvoicingCommon):
                         }
                     ),
                     Command.create({"installments": 10, "interest_percent": 8.0}),
+                    Command.create(
+                        {
+                            "installments": 12,
+                            "interest_percent": 10.0,
+                            "interest_charged_by": "merchant",
+                        }
+                    ),
                 ],
             }
+        )
+        cls.interest_account = cls.env["account.account"].create(
+            {"code": "701481", "name": "Interest", "account_type": "income_other"}
         )
         cls.invoice = cls.init_invoice(
             "out_invoice", amounts=[1200.0], taxes=cls.env["account.tax"], post=True
@@ -111,3 +121,20 @@ class TestAccountPaymentInstallment(AccountTestInvoicingCommon):
         wizard.journal_id = self.company_data["default_journal_cash"]
         self.assertFalse(wizard.installment_plan_id)
         self.assertFalse(wizard.installment_plan_line_id)
+
+    def test_interest_charged_by_the_company_goes_to_the_interest_account(self):
+        with self.assertRaises(UserError):
+            self._wizard(installment_plan_line_id=self._line(12).id)._create_payments()
+        self.plan.interest_account_id = self.interest_account
+        payment = self._wizard(
+            installment_plan_line_id=self._line(12).id
+        )._create_payments()
+        self.assertEqual(payment.amount, 1320.0)
+        self.assertEqual(payment.amount_charged, 1320.0)
+        self.assertEqual(payment.installment_amount, 110.0)
+        self.assertEqual(payment.installment_interest_charged_by, "merchant")
+        self.assertEqual(self.invoice.amount_residual, 0.0)
+        interest = payment.move_id.line_ids.filtered(
+            lambda line: line.account_id == self.interest_account
+        )
+        self.assertEqual(interest.credit, 120.0)
