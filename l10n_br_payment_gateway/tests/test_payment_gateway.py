@@ -8,7 +8,7 @@ from odoo.tools import is_html_empty
 
 from odoo.addons.payment.tests.common import PaymentCommon
 
-from ..utils import digits, redact
+from ..utils import detect_brand, digits, redact
 
 
 @tagged("post_install", "-at_install")
@@ -113,3 +113,13 @@ class TestPaymentGateway(PaymentCommon):
         self.assertIn("o_l10n_br_payment_instructions", html)
         self.assertIn("00020126PIXCODE", html)
         self.assertIn("23793381286000000000300000000400184340000011000", html)
+
+    def test_detect_brand(self):
+        self.assertEqual(detect_brand("544828"), "mastercard")
+        self.assertEqual(detect_brand("4235 6477 2802 5682"), "visa")
+        self.assertEqual(detect_brand(636368), "elo")
+        self.assertEqual(detect_brand("606282"), "hipercard")
+        self.assertEqual(detect_brand("376449"), "amex")
+        self.assertEqual(detect_brand("301234"), "diners")
+        self.assertEqual(detect_brand("999999"), "")
+        self.assertEqual(detect_brand(None), "")

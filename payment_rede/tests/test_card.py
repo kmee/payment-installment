@@ -334,9 +334,20 @@ class TestRedeCardNotifications(RedeCommon):
         tx = self._create_rede_tx()
         response = query(reference=tx.rede_reference)
         response["authorization"]["brand"]["name"] = "Banescard"
+        response["authorization"]["cardBin"] = "999999"
         self._notify(tx, response)
         self.assertFalse(tx.card_brand_id)
         self.assertEqual(
             tx._rede_find_brand("American Express"),
             self.env.ref("payment.payment_method_amex"),
+        )
+
+    def test_brand_from_bin(self):
+        """The live API answers without the brand object: the BIN gives the brand."""
+        tx = self._create_rede_tx()
+        response = query(reference=tx.rede_reference)
+        del response["authorization"]["brand"]
+        self._notify(tx, response)
+        self.assertEqual(
+            tx.card_brand_id, self.env.ref("payment.payment_method_mastercard")
         )

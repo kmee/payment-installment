@@ -60,6 +60,33 @@ MASKED_KEYS = {
 }
 
 
+# Card brand by the first digits of the number, in the order of the check (the same
+# patterns as detectBrand() of static/src/js/card_form.esm.js).
+BRAND_PATTERNS = [
+    (
+        "elo",
+        re.compile(
+            r"^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516"
+            r"|6550)"
+        ),
+    ),
+    ("hipercard", re.compile(r"^(606282|3841)")),
+    ("amex", re.compile(r"^3[47]")),
+    ("diners", re.compile(r"^3(0[0-5]|[68])")),
+    ("visa", re.compile(r"^4")),
+    ("mastercard", re.compile(r"^(5[1-5]|2[2-7])")),
+]
+
+
+def detect_brand(number):
+    """Code of the card brand (``payment.method``) by the BIN or the card number, for
+    the gateways that do not name the brand in their answer; empty when unknown."""
+    value = digits(str(number or ""))
+    if not value:
+        return ""
+    return next((code for code, pattern in BRAND_PATTERNS if pattern.match(value)), "")
+
+
 def digits(value):
     """Keep the digits of a document, phone or zip code."""
     return re.sub(r"\D", "", value or "")

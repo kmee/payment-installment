@@ -11,6 +11,7 @@ import pytz
 from odoo import _, fields, models
 from odoo.exceptions import ValidationError
 
+from odoo.addons.l10n_br_payment_gateway.utils import detect_brand
 from odoo.addons.payment import utils as payment_utils
 
 from .. import const
@@ -369,6 +370,9 @@ class PaymentTransaction(models.Model):
         if authorization_code:
             values["authorization_code"] = authorization_code
         brand_method = self._rede_find_brand(brand.get("name"))
+        if not brand_method and data.get("cardBin"):
+            # The live API answers without the brand object: work it out of the BIN.
+            brand_method = self._rede_find_brand(detect_brand(data["cardBin"]))
         if brand_method:
             values["card_brand_id"] = brand_method.id
         installments = int(data.get("installments") or 0)
