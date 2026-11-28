@@ -229,8 +229,9 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
             .sudo()
             .create(invoice._pagseguro_prepare_transaction_values(installment, 1))
         )
+        due = date.today() + timedelta(days=10)
+        tx.due_date = due
         expiration = tx._pagseguro_pix_expiration()
-        due = installment.date_maturity
         # 23:59:59 in Sao Paulo (UTC-3): 02:59:59 UTC of the next day.
         self.assertEqual(expiration.date(), due + timedelta(days=1))
         self.assertEqual(expiration.hour, 2)

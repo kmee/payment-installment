@@ -96,7 +96,7 @@ class PaymentTransaction(models.Model):
         payer = self._l10n_br_payment_payer_data()
         address = payer["address"]
         billing = {}
-        if address["street"] and address["zip"]:
+        if self._pagseguro_has_address(address):
             billing = {
                 "street": address["street"],
                 "number": address["number"],
@@ -164,9 +164,14 @@ class PaymentTransaction(models.Model):
         return []
 
     @staticmethod
+    def _pagseguro_has_address(address):
+        # An empty street still comes as "," from the number and the name.
+        return bool(address["street"].strip(" ,") and address["zip"])
+
+    @staticmethod
     def _pagseguro_address(payer):
         address = payer["address"]
-        if not (address["street"] and address["zip"]):
+        if not PaymentTransaction._pagseguro_has_address(address):
             return {}
         return {
             "street": address["street"],

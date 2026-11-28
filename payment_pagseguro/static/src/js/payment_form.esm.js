@@ -156,9 +156,10 @@ paymentForm.include({
      */
     async _pagseguroAuthenticate(threeDS, encryptedCard) {
         const required = threeDS.mode === "required";
-        const failure = new PagseguroError(
-            _t("The card holder could not be authenticated. Try another card.")
-        );
+        const failure = () =>
+            new PagseguroError(
+                _t("The card holder could not be authenticated. Try another card.")
+            );
         let result = null;
         try {
             PagSeguro.setUp({session: threeDS.session, env: threeDS.env});
@@ -177,7 +178,7 @@ paymentForm.include({
             });
         } catch {
             if (required) {
-                throw failure;
+                throw failure();
             }
             return null;
         }
@@ -186,7 +187,7 @@ paymentForm.include({
         }
         // CHANGE_PAYMENT_METHOD: PagBank denied the authentication.
         if (required || result.status === "CHANGE_PAYMENT_METHOD") {
-            throw failure;
+            throw failure();
         }
         // AUTH_NOT_SUPPORTED: the card is not in the program, pay without.
         return null;
