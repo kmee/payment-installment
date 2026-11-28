@@ -1,6 +1,8 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
@@ -141,7 +143,9 @@ class TestTransaction(AsaasCommon):
     def test_gateway_error_ends_the_transaction(self):
         tx = self._tx()
         self._api_for_payment(
-            **{("POST", "/payments"): ValidationError("Asaas: Declined by the issuer")}
+            extra={
+                ("POST", "/payments"): ValidationError("Asaas: Declined by the issuer")
+            }
         )
         result = self._pay(tx)
         self.assertEqual(result["error"], "Asaas: Declined by the issuer")
@@ -507,6 +511,14 @@ class TestTransaction(AsaasCommon):
 
     def test_processing_values_carry_the_access_token(self):
         tx = self._tx()
-        values = tx._get_processing_values()
+        path = (
+            "odoo.addons.payment_asaas.models.payment_transaction."
+            "payment_utils.generate_access_token"
+        )
+        with patch(path, return_value="signed") as generate:
+            values = tx._get_processing_values()
         self.assertEqual(values["converted_amount"], 120000)
-        self.assertTrue(values["access_token"])
+        self.assertEqual(values["access_token"], "signed")
+        generate.assert_called_once_with(
+            "ASAAS-TEST-1", 120000, self.currency.id, self.partner.id
+        )

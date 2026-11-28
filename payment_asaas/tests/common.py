@@ -112,12 +112,12 @@ class AsaasCommon(PaymentCommon):
         self.addCleanup(patcher.stop)
         return calls
 
-    def _api_for_payment(self, payment=None, **extra):
+    def _api_for_payment(self, payment=None, extra=None):
         responses = {
             ("GET", "/customers"): CUSTOMER_FOUND,
             ("POST", "/payments"): payment or payment_data(),
         }
-        responses.update(extra)
+        responses.update(extra or {})
         return self._mock_api(responses)
 
     def _notify(self, tx, event, **payment):

@@ -166,9 +166,9 @@ class TestControllers(AsaasCommon, PaymentHttpCommon):
         self.assertEqual(tx.state, "draft")
 
     @mute_logger("odoo.addons.payment_asaas.controllers.main")
-    def test_webhook_refuses_when_the_provider_has_no_token(self):
-        self.provider.asaas_webhook_token = False
-        self.assertEqual(self._webhook("PAYMENT_CONFIRMED", token="x").status_code, 403)
+    def test_webhook_refuses_a_disabled_provider(self):
+        self.provider.state = "disabled"
+        self.assertEqual(self._webhook("PAYMENT_CONFIRMED").status_code, 403)
 
     @mute_logger("odoo.addons.payment_asaas.controllers.main")
     def test_webhook_acknowledges_an_unknown_payment(self):

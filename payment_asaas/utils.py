@@ -7,16 +7,8 @@ from odoo.addons.l10n_br_payment_gateway.utils import digits, redact
 
 from . import const
 
-# Keys of the Asaas API that the common filter does not know.
-EXTRA_DROPPED_KEYS = {
-    "ccv",
-    "name",
-    "postalcode",
-    "addressnumber",
-    "addresscomplement",
-    "mobilephone",
-    "creditcardtoken",
-}
+# Keys of the Asaas API that the common filter (`redact`) does not drop.
+EXTRA_DROPPED_KEYS = {"name", "addressnumber", "addresscomplement"}
 
 
 def redact_for_log(data):

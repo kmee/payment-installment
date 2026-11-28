@@ -82,11 +82,11 @@ class PaymentTransaction(models.Model):
 
     def _send_payment_request(self):
         """Override of `payment` to pay with the saved card (token)."""
+        if self.provider_code == "asaas" and not self.token_id:
+            raise UserError(_("Asaas: The transaction is not linked to a token."))
         super()._send_payment_request()
         if self.provider_code != "asaas":
             return
-        if not self.token_id:
-            raise UserError(_("Asaas: The transaction is not linked to a token."))
         payload = self._asaas_prepare_token_payload(
             payment_utils.get_customer_ip_address()
         )
