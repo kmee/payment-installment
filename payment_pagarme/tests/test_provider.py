@@ -8,6 +8,7 @@ import requests
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import PagarmeCommon
 
@@ -113,6 +114,7 @@ class TestProvider(PagarmeCommon):
             self.provider._pagarme_make_request("orders", {})
         self.assertEqual(self.provider._pagarme_get_error_message(None), "")
 
+    @mute_logger("odoo.addons.payment_pagarme.models.payment_provider")
     def test_request_connection_error(self):
         with (
             patch(

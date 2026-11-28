@@ -7,6 +7,7 @@ import requests
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 
@@ -397,6 +398,7 @@ class TestCardRoutes(PagarmeCommon, PaymentHttpCommon):
         self.assertEqual(result, {"token": "tds-token-1"})
         self.assertIn("3ds-sdx.stone.com.br", get.call_args[0][0])
 
+    @mute_logger("odoo.addons.payment_pagarme.controllers.main")
     def test_tds_token_failure_and_disabled(self):
         tx = self._tx("card")
         data = {k: v for k, v in self._payload(tx).items() if k != "card_token"}
