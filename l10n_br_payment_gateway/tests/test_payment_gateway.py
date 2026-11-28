@@ -76,7 +76,7 @@ class TestPaymentGateway(PaymentCommon):
     def test_pix_and_boleto_on_the_status_page(self):
         tx = self._create_transaction("redirect", partner_id=self.payer.id)
         self.assertEqual(tx._l10n_br_payment_payer_data()["document"], "12345678909")
-        self.assertEqual(tx._l10n_br_payment_amount_cents(), int(tx.amount * 100))
+        self.assertEqual(tx._l10n_br_payment_amount_cents(), round(tx.amount * 100))
         tx._l10n_br_set_pix("00020126PIXCODE", txid="TX123", expiration="2026-12-01")
         tx._l10n_br_set_boleto(
             "23793381286000000000300000000400184340000011000",
