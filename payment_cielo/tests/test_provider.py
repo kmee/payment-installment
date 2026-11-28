@@ -61,7 +61,7 @@ class TestProvider(CieloCommon):
         )
 
     def test_missing_credentials(self):
-        self.cielo.cielo_merchant_key = False
+        self.cielo.write({"cielo_merchant_key": False, "state": "disabled"})
         with self.assertRaises(ValidationError):
             self.cielo._cielo_get_api_headers()
 

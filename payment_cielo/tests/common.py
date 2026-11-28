@@ -11,6 +11,7 @@ REQUEST = (
     "odoo.addons.payment_cielo.models.payment_provider.PaymentProvider."
     "_cielo_make_request"
 )
+ACCESS_TOKEN = "odoo.addons.payment.utils.generate_access_token"
 PAYMENT_ID = "24bc8366-fc31-4d6c-8555-17049a836a07"
 PIX_CODE = "00020101021226840014br.gov.bcb.pix2562qrcode.example.com/pix/v2/abc"
 BARCODE = "00091628800000157000494250100000001200656560"
@@ -127,12 +128,20 @@ class CieloCommon(PaymentCommon):
                 "country_id": cls.env.ref("base.br").id,
             }
         )
-        cls.card_data = {
+
+    def setUp(self):
+        super().setUp()
+        self.card_data = {
             "card_number": "4551 8700 0000 0181",
             "card_holder": "MARIA SOUZA",
             "card_expiry": "12/30",
             "card_verification_code": "123",
         }
+
+    def _processing_values(self, tx):
+        """The processing values of `tx`: the access token needs a request."""
+        with patch(ACCESS_TOKEN, return_value="access-token"):
+            return tx._get_processing_values()
 
     def _tx(self, flow="direct", **values):
         CieloCommon.n_tx += 1

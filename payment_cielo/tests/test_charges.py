@@ -27,7 +27,7 @@ class TestPix(CieloCommon):
     def _checkout(self, response=None, **values):
         tx = self._tx(payment_method_id=self.pix.id, **values)
         with patch(REQUEST, return_value=response or pix_response()) as request:
-            processing_values = tx._get_processing_values()
+            processing_values = self._processing_values(tx)
         return tx, request, processing_values
 
     def test_pix_is_issued_at_the_checkout(self):
@@ -70,7 +70,7 @@ class TestPix(CieloCommon):
     def test_pix_is_issued_once(self):
         tx, _request, _values = self._checkout()
         with patch(REQUEST) as request:
-            tx._get_processing_values()
+            self._processing_values(tx)
         request.assert_not_called()
 
     def test_paid_pix(self):
@@ -112,7 +112,7 @@ class TestBoleto(CieloCommon):
     def _checkout(self, response=None, **values):
         tx = self._tx(payment_method_id=self.boleto.id, **values)
         with patch(REQUEST, return_value=response or boleto_response()) as request:
-            tx._get_processing_values()
+            self._processing_values(tx)
         return tx, request
 
     def test_boleto_is_issued_at_the_checkout(self):

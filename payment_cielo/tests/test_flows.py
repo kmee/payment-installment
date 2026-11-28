@@ -195,7 +195,7 @@ class TestFlows(CieloCommon, PaymentHttpCommon):
     def _pending_pix(self):
         tx = self._tx(payment_method_id=self.pix.id)
         with patch(REQUEST, return_value=pix_response()):
-            tx._get_processing_values()
+            self._processing_values(tx)
         return tx
 
     def test_webhook_queries_the_payment(self):
