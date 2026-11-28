@@ -29,13 +29,11 @@ class PaymentProvider(models.Model):
         groups="base.group_system",
     )
     cielo_merchant_key = fields.Char(
-        string="Cielo Merchant Key",
         help="The authentication key provided by Cielo, 40 characters long.",
         required_if_provider="cielo",
         groups="base.group_system",
     )
     cielo_soft_descriptor = fields.Char(
-        string="Cielo Soft Descriptor",
         help="The name that appears on the credit card statement of the customer. "
         "Cielo limits it to 13 characters.",
     )
@@ -65,12 +63,10 @@ class PaymentProvider(models.Model):
         groups="base.group_system",
     )
     cielo_establishment_code = fields.Char(
-        string="Cielo Establishment Code",
         help="The code (EC) of the store at Cielo, 10 digits. Sent to the 3DS "
         "service when the access token is created.",
     )
     cielo_merchant_name = fields.Char(
-        string="Cielo Merchant Name",
         help="The name of the store as registered at Cielo, up to 25 "
         "characters. Defaults to the name of the company.",
     )
@@ -86,7 +82,6 @@ class PaymentProvider(models.Model):
             ("Bradesco2", "Bradesco2"),
             ("BancoDoBrasil3", "Banco do Brasil 3"),
         ],
-        string="Cielo Pix Provider",
         default="Cielo2",
         help="The Pix modality active for the CNPJ at Cielo.",
     )
@@ -107,7 +102,6 @@ class PaymentProvider(models.Model):
         help="Days until the due date of a boleto issued at the checkout.",
     )
     cielo_boleto_instructions = fields.Char(
-        string="Cielo Boleto Instructions",
         help="Text printed on the boleto, up to 255 characters.",
     )
     cielo_invoice_charge = fields.Selection(
