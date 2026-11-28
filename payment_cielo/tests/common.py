@@ -87,6 +87,8 @@ def boleto_response(
 
 
 class CieloCommon(PaymentCommon):
+    n_tx = 0
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -131,7 +133,6 @@ class CieloCommon(PaymentCommon):
             "card_expiry": "12/30",
             "card_verification_code": "123",
         }
-        cls.n_tx = 0
 
     def _tx(self, flow="direct", **values):
         CieloCommon.n_tx += 1
