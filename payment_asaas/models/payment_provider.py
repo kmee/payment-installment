@@ -29,7 +29,6 @@ class PaymentProvider(models.Model):
         groups="base.group_system",
     )
     asaas_webhook_token = fields.Char(
-        string="Asaas Webhook Token",
         help="The authentication token registered in the Asaas webhook. Asaas "
         "sends it in the asaas-access-token header and notifications without it "
         "are refused.",
