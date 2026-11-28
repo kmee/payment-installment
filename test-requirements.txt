@@ -1,0 +1,11 @@
+# OCA/l10n-brazil#5733 (total of a sales order without fiscal operation), until it is
+# merged: the Brazilian modules come from its branch, all from the same commit.
+odoo-addon-l10n_br_base @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_base
+odoo-addon-l10n_br_coa @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_coa
+odoo-addon-l10n_br_fiscal @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_fiscal
+odoo-addon-l10n_br_account @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_account
+odoo-addon-l10n_br_sale @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_sale
+# l10n_br_account gives a demo company the br_oca_generic chart of this module.
+odoo-addon-l10n_br_coa_generic @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_coa_generic
+# l10n_br_fiscal warns when it is missing, and the warning fails the log check.
+xsdata
