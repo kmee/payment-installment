@@ -102,7 +102,7 @@ class GetnetController(http.Controller):
                 href, method="GET", headers={"Accept": "text/html"}, raw=True
             )
         except GetnetApiError:
-            raise NotFound()
+            raise NotFound() from None
         return request.make_response(
             page.content,
             headers=[
