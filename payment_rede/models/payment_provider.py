@@ -65,19 +65,19 @@ class PaymentProvider(models.Model):
         groups="base.group_system",
     )
     rede_integration_key = fields.Char(
-        string="Rede Integration Key",
+        string="Rede Integration Key (client secret)",
         help="Integration key generated on the Use Rede portal, menu Para vender > "
         "e-commerce > Chave de integracao (the OAuth client secret).",
         required_if_provider="rede",
         groups="base.group_system",
     )
     rede_soft_descriptor = fields.Char(
-        string="Rede Soft Descriptor",
+        string="Rede Soft Descriptor (statement text)",
         size=const.MAX_SOFT_DESCRIPTOR_SIZE,
         help="Text printed on the card statement of the payer.",
     )
     rede_reference_prefix = fields.Char(
-        string="Rede Reference Prefix",
+        string="Rede Reference Prefix (order code)",
         default="ODOO",
         size=6,
         help="Letters and digits put before the transaction number in the order code "
@@ -102,7 +102,7 @@ class PaymentProvider(models.Model):
         help="How long the Pix QR code can be paid. Rede accepts up to 15 days.",
     )
     rede_webhook_token = fields.Char(
-        string="Rede Webhook Token",
+        string="Rede Webhook Token (Pix)",
         help="Optional. When filled, the Pix notifications must send it in the "
         "Authorization header.",
         groups="base.group_system",
