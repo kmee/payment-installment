@@ -2,16 +2,22 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 import json
+from unittest.mock import patch
 
 from odoo.tests import JsonRpcException, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 
 from .. import const
 from ..utils import GetnetApiError
-from .common import CARD, GetnetCommon, credit_response, fake_http_response
+from .common import (
+    ACCESS_TOKEN,
+    CARD,
+    GetnetCommon,
+    credit_response,
+    fake_http_response,
+)
 
 PAYMENT = "/payment/getnet/payment"
 WEBHOOK = "/payment/getnet/webhook"
@@ -20,10 +26,15 @@ CHALLENGE = "/v1/payments/credit/3ds/abc"
 
 @tagged("post_install", "-at_install")
 class TestGetnetPaymentRoute(GetnetCommon, PaymentHttpCommon):
+    def _sealed_values(self, tx):
+        # Outside of a request the token is made with the test environment.
+        with patch(ACCESS_TOKEN, side_effect=self._generate_test_access_token):
+            return tx._get_specific_processing_values(
+                {"reference": tx.reference, "partner_id": tx.partner_id.id}
+            )
+
     def _params(self, tx, **values):
-        sealed = tx._get_specific_processing_values(
-            {"reference": tx.reference, "partner_id": tx.partner_id.id}
-        )
+        sealed = self._sealed_values(tx)
         params = {
             "reference": tx.reference,
             "converted_amount": sealed["converted_amount"],
@@ -59,7 +70,7 @@ class TestGetnetPaymentRoute(GetnetCommon, PaymentHttpCommon):
     @mute_logger("odoo.http")
     def test_amount_other_than_the_transaction_is_refused(self):
         tx = self._create_transaction("direct")
-        token = payment_utils.generate_access_token(
+        token = self._generate_test_access_token(
             tx.reference, 1, tx.currency_id.id, tx.partner_id.id
         )
         params = self._params(tx, card=CARD, converted_amount=1, access_token=token)
@@ -70,7 +81,7 @@ class TestGetnetPaymentRoute(GetnetCommon, PaymentHttpCommon):
     @mute_logger("odoo.http")
     def test_unknown_transaction_is_refused(self):
         tx = self._create_transaction("direct")
-        token = payment_utils.generate_access_token(
+        token = self._generate_test_access_token(
             "nothing", 100000, tx.currency_id.id, tx.partner_id.id
         )
         params = self._params(tx, card=CARD, reference="nothing", access_token=token)

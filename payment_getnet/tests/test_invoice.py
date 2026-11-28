@@ -27,7 +27,7 @@ class TestGetnetInvoice(FakeGatewayMixin, AccountTestInvoicingCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.provider = prepare_getnet_provider(cls.env)
+        cls.provider = prepare_getnet_provider(cls.env, company_id=cls.env.company.id)
         cls.partner = create_brazilian_partner(
             cls.env,
             name="Cliente Boleto",

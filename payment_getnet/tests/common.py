@@ -178,7 +178,7 @@ class FakeGatewayMixin:
 
 def prepare_getnet_provider(env, **values):
     """The Getnet provider of the database, ready for the tests."""
-    provider = env["payment.provider"].search([("code", "=", "getnet")], limit=1)
+    provider = env["payment.provider"].sudo().search([("code", "=", "getnet")], limit=1)
     provider.write(
         {
             "state": "test",
@@ -191,6 +191,7 @@ def prepare_getnet_provider(env, **values):
     # A method can only be active once a provider that offers it is on.
     methods = (
         env["payment.method"]
+        .sudo()
         .with_context(active_test=False)
         .search([("code", "in", list(const.DEFAULT_PAYMENT_METHOD_CODES))])
     )
@@ -242,3 +243,6 @@ class GetnetCommon(FakeGatewayMixin, GetnetBase):
     def setUp(self):
         super().setUp()
         self._start_fake_gateway()
+
+
+ACCESS_TOKEN = "odoo.addons.payment.utils.generate_access_token"

@@ -3,6 +3,7 @@
 
 import json
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
@@ -11,6 +12,7 @@ from odoo.tools import mute_logger
 from .. import const
 from ..utils import GetnetApiError
 from .common import (
+    ACCESS_TOKEN,
     CARD,
     GetnetCommon,
     boleto_response,
@@ -294,7 +296,8 @@ class TestGetnetCredit(GetnetCommon):
 
     def test_processing_values_are_sealed(self):
         tx = self._create_transaction("direct")
-        values = tx._get_processing_values()
+        with patch(ACCESS_TOKEN, side_effect=self._generate_test_access_token):
+            values = tx._get_processing_values()
         self.assertEqual(values["converted_amount"], 100000)
         self.assertTrue(values["access_token"])
         dummy_tx = self._create_transaction(
