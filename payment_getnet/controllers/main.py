@@ -5,6 +5,7 @@ import json
 import logging
 import pprint
 
+from werkzeug.exceptions import NotFound
 from werkzeug.urls import url_encode
 
 from odoo import _, http
@@ -81,7 +82,7 @@ class GetnetController(http.Controller):
         if not reference or not payment_utils.check_access_token(
             access_token, reference, "getnet_challenge"
         ):
-            return request.not_found()
+            raise NotFound()
         tx_sudo = (
             request.env["payment.transaction"]
             .sudo()
@@ -89,19 +90,19 @@ class GetnetController(http.Controller):
         )
         href = tx_sudo.getnet_challenge_url
         if not href:
-            return request.not_found()
+            raise NotFound()
         provider = tx_sudo.provider_id
         base_url = provider._getnet_get_base_url()
         if href.startswith(base_url):
             href = href[len(base_url) :]
         if not href.startswith("/"):
-            return request.not_found()
+            raise NotFound()
         try:
             page = provider._getnet_make_request(
                 href, method="GET", headers={"Accept": "text/html"}, raw=True
             )
         except GetnetApiError:
-            return request.not_found()
+            raise NotFound()
         return request.make_response(
             page.content,
             headers=[
