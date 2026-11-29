@@ -191,7 +191,7 @@ const config = [{
     },
 
 }, {
-    files: ["**/*.esm.js"],
+    files: ["**/*.esm.js", "**/static/src/**/*.js", "**/static/tests/**/*.js"],
 
     languageOptions: {
         ecmaVersion: 2024,

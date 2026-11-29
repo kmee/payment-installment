@@ -21,6 +21,7 @@ meant to leave this repository once they are merged upstream.
 | `account_payment_installment` | `account_payment` (Odoo), `payment_installment` | OCA/account-payment |
 | `account_card_receivable` | `account_payment_installment` | OCA/account-payment |
 | `sale_payment_installment` | `sale` (Odoo), `account_payment_installment` | OCA/sale-workflow |
+| `pos_payment_installment` | `point_of_sale` (Odoo), `account_payment_installment` | OCA/pos |
 | `l10n_br_sale_payment_installment` | `l10n_br_sale` (OCA/l10n-brazil), `sale_payment_installment` | OCA/l10n-brazil |
 
 Where the dependencies come from:
