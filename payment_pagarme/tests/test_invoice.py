@@ -179,7 +179,8 @@ class TestInvoiceCharges(MuteExpectedLogs, AccountTestInvoicingCommon):
         self.assertGreater(sent[0], 28 * 86400)
         self.assertLess(sent[0], 31 * 86400)
         self.assertGreater(sent[1], sent[0])
-        first.due_date = date.today() - timedelta(days=1)
+        # Two days back: the due day is over in Brazil whatever the hour in UTC.
+        first.due_date = date.today() - timedelta(days=2)
         self.assertEqual(first._pagarme_get_pix_expires_in(), 3600)
 
     def test_second_installment_paid_first(self):

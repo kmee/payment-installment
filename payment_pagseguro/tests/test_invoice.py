@@ -4,6 +4,7 @@
 from datetime import date, datetime, timedelta
 from unittest.mock import MagicMock, patch
 
+from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
@@ -104,7 +105,10 @@ class TestPagseguroInvoice(AccountTestInvoicingCommon):
                 ],
             }
         )
-        cls.today = date.today()
+        # PagBank dates are in Brazil, as in the module.
+        cls.today = fields.Date.context_today(
+            cls.env.user.with_context(tz="America/Sao_Paulo")
+        )
 
     def _invoice(self, post=True):
         invoice = self.init_invoice(
