@@ -33,7 +33,7 @@ function buildOption(
  * `payment.installment.plan` model (with the options charged by the store
  * allowed, as the Point of Sale cashier is the store). The Python code is the
  * reference: a change there needs the same change here, and the paired tests
- * (`test_installment_options.py` and the parity tour `installment_tour.js`)
+ * (`test_installment_options.py` and the parity tour `installment_tour.esm.js`)
  * pin the same values on both sides.
  *
  * @param {Object} plan `min_installment_amount` and `line_ids`, each line with

@@ -4,7 +4,7 @@ import {floatIsZero, roundDecimals} from "@web/core/utils/numbers";
 import {
     getInstallmentOptions,
     getSurchargeAmount,
-} from "@pos_payment_installment/app/installment_options";
+} from "@pos_payment_installment/app/installment_options.esm";
 
 patch(PosPayment.prototype, {
     setup(vals) {

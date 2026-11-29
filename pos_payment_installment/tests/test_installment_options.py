@@ -6,7 +6,7 @@ from odoo.tests import TransactionCase, tagged
 
 
 def summary(options):
-    """What the tour of the Point of Sale compares (installment_tour.js)."""
+    """What the tour of the Point of Sale compares (installment_tour.esm.js)."""
     return [
         (
             option["installments"],
@@ -24,7 +24,7 @@ def summary(options):
 class TestInstallmentOptions(TransactionCase):
     """The rules live in Python and are ported to the JavaScript of the Point of
     Sale. The same plans and the same values are in
-    static/tests/tours/installment_tour.js: a rule changed on one side only
+    static/tests/tours/installment_tour.esm.js: a rule changed on one side only
     fails on the other."""
 
     @classmethod

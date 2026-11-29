@@ -1,8 +1,8 @@
 import {PaymentScreen} from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import {makeAwaitable} from "@point_of_sale/app/store/make_awaitable_dialog";
 import {patch} from "@web/core/utils/patch";
-import {InstallmentPopup} from "@pos_payment_installment/app/popup/installment_popup";
-import {getInstallmentOptions} from "@pos_payment_installment/app/installment_options";
+import {InstallmentPopup} from "@pos_payment_installment/app/popup/installment_popup.esm";
+import {getInstallmentOptions} from "@pos_payment_installment/app/installment_options.esm";
 
 patch(PaymentScreen.prototype, {
     onMounted() {
