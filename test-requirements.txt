@@ -11,3 +11,5 @@ odoo-addon-l10n_br_coa_generic @ git+https://github.com/kmee/l10n-brazil@18.0-fi
 odoo-addon-l10n_br_payment @ git+https://github.com/kmee/l10n-brazil@18.0-add-l10n_br_payment#subdirectory=l10n_br_payment
 # l10n_br_fiscal warns when it is missing, and the warning fails the log check.
 xsdata
+# OCA/bank-payment: payment_mode_id on the sales order, used by sale_loyalty_payment_mode.
+odoo-addon-account_payment_sale
