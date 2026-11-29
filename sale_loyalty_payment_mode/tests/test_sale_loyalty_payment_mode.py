@@ -43,6 +43,8 @@ class TestSaleLoyaltyPaymentMode(TransactionCase):
         cls.product = cls.env["product.product"].create(
             {"name": "Product", "list_price": 100}
         )
+        # Demo programs would also reward the orders of these tests.
+        cls.env["loyalty.program"].search([]).write({"active": False})
         cls.program = cls._create_program(
             "Open promotion", discount=10, applicability="cheapest"
         )

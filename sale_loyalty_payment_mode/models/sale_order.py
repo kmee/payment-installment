@@ -14,14 +14,24 @@ class SaleOrder(models.Model):
             lambda program: program._is_payment_mode_allowed(self.payment_mode_id)
         )
 
-    def _program_check_compute_points(self, programs):
-        allowed = self._filter_programs_by_payment_mode(programs)
-        res = super()._program_check_compute_points(allowed)
-        for program in programs - allowed:
-            res[program] = {
-                "error": _("This program is not available for this payment mode.")
-            }
-        return res
+    def _get_program_domain(self):
+        """Programs with payment modes only match orders paid with one of them.
+
+        The core uses this domain to search the automatic programs, to check the
+        applied coupons and to drop the rewards of programs that stopped
+        matching, so one restriction covers promotions, codes and coupons.
+        """
+        domain = super()._get_program_domain()
+        return expression.AND(
+            [
+                domain,
+                [
+                    "|",
+                    ("payment_mode_ids", "=", False),
+                    ("payment_mode_ids", "in", self.payment_mode_id.ids),
+                ],
+            ]
+        )
 
     def _try_apply_code(self, code):
         self.ensure_one()
