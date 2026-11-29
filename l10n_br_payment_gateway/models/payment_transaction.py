@@ -9,6 +9,13 @@ from odoo import fields, models
 class PaymentTransaction(models.Model):
     _inherit = "payment.transaction"
 
+    pix_valid_until = fields.Date(
+        readonly=True,
+        copy=False,
+        help="Last day the Pix QR code of this transaction can be paid. The due "
+        "date of an installment stays in Due Date.",
+    )
+
     def _l10n_br_payment_payer_data(self):
         self.ensure_one()
         return self.partner_id._l10n_br_payment_payer_data()
@@ -23,14 +30,17 @@ class PaymentTransaction(models.Model):
         """Record the Pix charge the gateway issued for this transaction, so the
         payer sees it on the status page, the order and the invoice portal."""
         self.ensure_one()
-        self.write(
-            {
-                "is_boleto_payment": True,
-                "pix_copia_cola": copia_cola,
-                "txid": txid or self.txid,
-                "due_date": fields.Date.to_date(expiration) if expiration else False,
-            }
-        )
+        valid_until = fields.Date.to_date(expiration) if expiration else False
+        values = {
+            "is_boleto_payment": True,
+            "pix_copia_cola": copia_cola,
+            "txid": txid or self.txid,
+            "pix_valid_until": valid_until,
+        }
+        # The due date of an invoice installment is not the life of the QR code.
+        if not self.due_date and valid_until:
+            values["due_date"] = valid_until
+        self.write(values)
 
     def _l10n_br_set_boleto(
         self, digitable_line, barcode=None, our_number=None, due_date=None, pdf=None
