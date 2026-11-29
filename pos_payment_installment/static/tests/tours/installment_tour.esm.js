@@ -142,7 +142,7 @@ function confirmInstallments() {
         },
         {
             content: "confirm the installments",
-            trigger: ".o_installment_popup .o_installment_confirm",
+            trigger: ".modal:not(.o_inactive_modal) .o_installment_confirm",
             run: "click",
         },
     ];
