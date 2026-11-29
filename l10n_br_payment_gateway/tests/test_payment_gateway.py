@@ -100,6 +100,7 @@ class TestPaymentGateway(PaymentCommon):
         self.assertTrue(tx.is_boleto_payment)
         self.assertEqual(tx.txid, "TX123")
         self.assertEqual(tx.due_date, date(2026, 12, 1))
+        self.assertEqual(tx.pix_valid_until, date(2026, 12, 1))
         self.assertTrue(tx.boleto_pdf)
         self.assertFalse(tx._l10n_br_shows_payment_instructions())
         tx._set_pending()
@@ -123,3 +124,22 @@ class TestPaymentGateway(PaymentCommon):
         self.assertEqual(detect_brand("301234"), "diners")
         self.assertEqual(detect_brand("999999"), "")
         self.assertEqual(detect_brand(None), "")
+
+    def test_pix_keeps_the_due_date_of_an_installment(self):
+        tx = self._create_transaction("redirect", partner_id=self.payer.id)
+        tx.due_date = date(2026, 12, 20)
+        tx._l10n_br_set_pix("00020126PIXCODE", expiration="2026-12-02T23:59:59")
+        self.assertEqual(tx.due_date, date(2026, 12, 20))
+        self.assertEqual(tx.pix_valid_until, date(2026, 12, 2))
+        tx._set_pending()
+        html = str(
+            self.env["ir.qweb"]._render(
+                "payment.state_header",
+                {"tx": tx, "is_processing": False, "is_html_empty": is_html_empty},
+            )
+        )
+        self.assertIn("Pix code valid until", html)
+        # Without an expiration the due date stays as it is.
+        tx._l10n_br_set_pix("00020126PIXCODE2")
+        self.assertEqual(tx.due_date, date(2026, 12, 20))
+        self.assertFalse(tx.pix_valid_until)

@@ -119,6 +119,12 @@
                     <div t-if="tx.due_date" class="small text-muted">
                         Due <span t-field="tx.due_date" />
                     </div>
+                    <div
+                        t-if="tx.pix_copia_cola and tx.pix_valid_until and tx.pix_valid_until != tx.due_date"
+                        class="small text-muted"
+                    >
+                        Pix code valid until <span t-field="tx.pix_valid_until" />
+                    </div>
                 </div>
             </div>
         </xpath>
