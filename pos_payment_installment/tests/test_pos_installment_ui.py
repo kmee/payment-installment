@@ -94,7 +94,10 @@ class TestPosInstallmentUi(AccountTestInvoicingHttpCommon):
         )
 
     def _run_tour(self, tour_name):
-        self.config.with_user(self.pos_user).open_ui()
+        self.config.open_ui()
+        session = self.config.current_session_id
+        if session.state == "opening_control":
+            session.set_opening_control(0, None)
         self.start_tour(
             f"/pos/ui?config_id={self.config.id}",
             tour_name,
