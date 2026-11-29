@@ -1,5 +1,6 @@
 import * as Chrome from "@point_of_sale/../tests/tours/utils/chrome_util";
 import * as ProductScreen from "@point_of_sale/../tests/tours/utils/product_screen_util";
+import * as Dialog from "@point_of_sale/../tests/tours/utils/dialog_util";
 import * as PaymentScreen from "@point_of_sale/../tests/tours/utils/payment_screen_util";
 import {registry} from "@web/core/registry";
 import {getInstallmentOptions} from "@pos_payment_installment/app/installment_options.esm";
@@ -152,6 +153,7 @@ registry.category("web_tour.tours").add("PosPaymentInstallmentTour", {
     steps: () =>
         [
             Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
             {
                 content: "the JavaScript options are the ones of the Python rules",
                 trigger: "body",
@@ -192,6 +194,7 @@ registry.category("web_tour.tours").add("PosPaymentInstallmentSurchargeTour", {
     steps: () =>
         [
             Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
             ProductScreen.addOrderline("Installment Item", "1"),
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Card"),
