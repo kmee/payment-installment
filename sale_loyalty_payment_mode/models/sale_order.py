@@ -4,6 +4,8 @@
 from odoo import _, models
 from odoo.osv import expression
 
+PAYMENT_MODE_TRIGGER_FIELDS = {"payment_mode_id", "partner_id", "company_id"}
+
 
 class SaleOrder(models.Model):
     _inherit = "sale.order"
@@ -49,20 +51,31 @@ class SaleOrder(models.Model):
         return super()._try_apply_code(code)
 
     def write(self, vals):
-        res = super().write(vals)
-        if "payment_mode_id" in vals and not self.env.context.get(
+        """Refresh the rewards when the payment mode of a quotation changes.
+
+        The mode changes by an explicit write, but also when the partner or the
+        company change and the compute of account_payment_sale picks the mode
+        of the partner, so the mode is compared before and after the write.
+        """
+        if not self.env.context.get(
             "skip_payment_mode_rewards_refresh"
-        ):
+        ) and PAYMENT_MODE_TRIGGER_FIELDS.intersection(vals):
+            before = {order.id: order.payment_mode_id for order in self}
+            res = super().write(vals)
             self.filtered(
                 lambda order: order.state in ("draft", "sent")
+                and order.payment_mode_id != before[order.id]
             )._refresh_rewards_for_payment_mode()
-        return res
+            return res
+        return super().write(vals)
 
     def _refresh_rewards_for_payment_mode(self):
         """Drop the rewards that stopped being valid and apply the new ones.
 
         Same recomputation the "Update Promotions" button does, plus the
-        automatic application of the rewards that became claimable.
+        automatic application of the rewards that became claimable. Only the
+        programs restricted to payment modes are applied automatically, the
+        others follow the core flow and stay as the seller left them.
         """
         for order in self.with_context(
             skip_payment_mode_rewards_refresh=True, skip_auto_refresh_coupons=True
@@ -79,7 +92,8 @@ class SaleOrder(models.Model):
         changed = False
         for coupon, rewards in claimable.items():
             if (
-                coupon.program_id.trigger != "auto"
+                not coupon.program_id.payment_mode_ids
+                or coupon.program_id.trigger != "auto"
                 or len(rewards) != 1
                 or (rewards.reward_type == "product" and rewards.multi_product)
                 or rewards in applied_rewards

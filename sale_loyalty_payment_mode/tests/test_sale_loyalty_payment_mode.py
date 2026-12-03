@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 from odoo import Command
+from odoo.exceptions import ValidationError
 from odoo.tests import Form, tagged
 from odoo.tests.common import TransactionCase
 
@@ -105,6 +106,10 @@ class TestSaleLoyaltyPaymentMode(TransactionCase):
 
     def _apply_automatic(self, order):
         order._update_programs_and_rewards()
+        # The seller applies the open promotions, as in the core flow.
+        for coupon, rewards in order._get_claimable_rewards().items():
+            if not coupon.program_id.payment_mode_ids:
+                order._apply_program_reward(rewards, coupon)
         order._apply_payment_mode_rewards()
 
     def test_program_without_mode_applies_to_any_order(self):
@@ -168,12 +173,12 @@ class TestSaleLoyaltyPaymentMode(TransactionCase):
     def test_mode_change_discount_amount(self):
         order = self._create_order(self.mode_card)
         self._apply_automatic(order)
-        self.assertAlmostEqual(order.amount_total, 90.0)
+        self.assertAlmostEqual(order.amount_untaxed, 90.0)
         order.payment_mode_id = self.mode_pix
         # The Pix promotion adds its own discount on top of the open one.
-        self.assertLess(order.amount_total, 90.0)
+        self.assertLess(order.amount_untaxed, 90.0)
         order.payment_mode_id = self.mode_card
-        self.assertAlmostEqual(order.amount_total, 90.0)
+        self.assertAlmostEqual(order.amount_untaxed, 90.0)
 
     def test_mode_change_ignored_when_not_quotation(self):
         order = self._create_order(self.mode_card)
@@ -272,3 +277,92 @@ class TestSaleLoyaltyPaymentMode(TransactionCase):
         self.assertFalse(
             self.program_pix._is_payment_mode_allowed(self.env["account.payment.mode"])
         )
+
+    def test_mode_change_keeps_rewards_the_seller_removed(self):
+        order = self._create_order(self.mode_card)
+        self._apply_automatic(order)
+        open_line = order.order_line.filtered(
+            lambda line: line.is_reward_line
+            and line.reward_id.program_id == self.program
+        )
+        self.assertTrue(open_line)
+        # The seller removes the open promotion on purpose.
+        open_line.unlink()
+        self.assertNotIn(self.program, self._rewarded_programs(order))
+        order.payment_mode_id = self.mode_pix
+        # Only the restricted promotion is applied by the mode change.
+        self.assertEqual(self._rewarded_programs(order), self.program_pix)
+
+    def test_apply_payment_mode_rewards_skips_open_programs(self):
+        order = self._create_order(self.mode_card)
+        order._update_programs_and_rewards()
+        order._apply_payment_mode_rewards()
+        self.assertFalse(self._rewarded_programs(order))
+        order.payment_mode_id = self.mode_pix
+        order._update_programs_and_rewards()
+        order._apply_payment_mode_rewards()
+        self.assertEqual(self._rewarded_programs(order), self.program_pix)
+
+    def _partner_with_mode(self, name, mode):
+        partner = self.env["res.partner"].create({"name": name})
+        partner.customer_payment_mode_id = mode
+        return partner
+
+    def test_mode_from_partner_refreshes_rewards(self):
+        partner_pix = self._partner_with_mode("Pix partner", self.mode_pix)
+        partner_card = self._partner_with_mode("Card partner", self.mode_card)
+        order = self._create_order(self.mode_card)
+        self._apply_automatic(order)
+        self.assertNotIn(self.program_pix, self._rewarded_programs(order))
+        # The compute of account_payment_sale picks the mode of the partner.
+        order.partner_id = partner_pix
+        self.assertEqual(order.payment_mode_id, self.mode_pix)
+        self.assertIn(self.program_pix, self._rewarded_programs(order))
+        order.partner_id = partner_card
+        self.assertEqual(order.payment_mode_id, self.mode_card)
+        self.assertNotIn(self.program_pix, self._rewarded_programs(order))
+
+    def test_mode_from_partner_in_form(self):
+        partner_pix = self._partner_with_mode("Pix partner", self.mode_pix)
+        order = self._create_order(self.mode_card)
+        self._apply_automatic(order)
+        with Form(order) as form:
+            form.partner_id = partner_pix
+        self.assertEqual(order.payment_mode_id, self.mode_pix)
+        self.assertIn(self.program_pix, self._rewarded_programs(order))
+
+    def test_unrelated_write_does_not_refresh_rewards(self):
+        order = self._create_order(self.mode_card)
+        order.write({"partner_id": self.partner.id, "note": "x"})
+        self.assertFalse(order.order_line.filtered("is_reward_line"))
+
+    def test_payment_modes_of_another_company(self):
+        other_company = self.env["res.company"].create({"name": "Other company"})
+        other_mode = self.env["account.payment.mode"].create(
+            {
+                "name": "Other Pix",
+                "company_id": other_company.id,
+                "payment_method_id": self.mode_pix.payment_method_id.id,
+                "bank_account_link": "variable",
+            }
+        )
+        program = self.program_pix
+        self.assertEqual(program.company_id, self.env.company)
+        with self.assertRaises(ValidationError):
+            program.payment_mode_ids = other_mode
+        with self.assertRaises(ValidationError):
+            program.write(
+                {"payment_mode_ids": [(4, other_mode.id)]},
+            )
+        # Moving the program to another company with modes of this one fails too.
+        with self.assertRaises(ValidationError):
+            program.company_id = other_company
+        # A program without company accepts the modes of any company.
+        program.company_id = False
+        program.payment_mode_ids = other_mode | self.mode_pix
+        self.assertIn(other_mode, program.payment_mode_ids)
+
+    def test_payment_mode_domain_uses_company_of_program(self):
+        domain = self.env["loyalty.program"]._fields["payment_mode_ids"].domain
+        self.assertIn("company_id", domain)
+        self.assertIn("inbound", domain)
