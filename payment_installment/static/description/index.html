@@ -459,6 +459,13 @@ other values;</li>
 <li>The interest is not posted to the accounts.</li>
 <li>A saved card (token) is always charged in a single installment.</li>
 <li>The plan is the same for every card brand.</li>
+<li>Port to 19.0: the core of that version validates the amount of the
+provider notification against <tt class="docutils literal">tx.amount</tt>. A provider that charges
+more than the amount of the transaction (interest of the card issuer
+added by the provider, recorded in <tt class="docutils literal">amount_charged</tt>, as the Mercado
+Pago glue does) may have the notification rejected. The way the amount
+charged is recorded has to be checked against the new validation when
+porting.</li>
 </ul>
 </div>
 <div class="section" id="bug-tracker">

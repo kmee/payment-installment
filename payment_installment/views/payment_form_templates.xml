@@ -3,10 +3,7 @@
      License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo>
     <template id="method_form" inherit_id="payment.method_form">
-        <xpath
-            expr="//div[@name='o_payment_inline_form']/div[hasclass('d-flex')]"
-            position="before"
-        >
+        <xpath expr="//div[@name='o_payment_tokenize_container']/.." position="before">
             <t
                 t-set="installment_options"
                 t-value="mode == 'payment' and provider_sudo._get_document_installment_options(pm_sudo, amount, currency) or []"
@@ -37,7 +34,10 @@
     </template>
 
     <template id="confirm" inherit_id="payment.confirm">
-        <xpath expr="//t[@t-call='payment.summary_item'][1]/.." position="after">
+        <xpath
+            expr="//t[@t-call='payment.summary_item'][t[@t-set='name'][@t-value=&quot;'provider'&quot;]]/.."
+            position="after"
+        >
             <p
                 t-if="tx.installments &gt; 1"
                 name="o_payment_installment_summary"

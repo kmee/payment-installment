@@ -31,24 +31,17 @@ class PaymentProvider(models.Model):
         ]
         return options if len(options) > 1 else []
 
-    def _adyen_make_request(
-        self,
-        endpoint,
-        endpoint_param=None,
-        payload=None,
-        method="POST",
-        idempotency_key=None,
-    ):
+    def _adyen_make_request(self, endpoint, *args, **kwargs):
+        """Add the installments to the payment request (the core passes the
+        payload by keyword)."""
+        payload = kwargs.get("payload")
         if endpoint == "/payments" and payload and payload.get("reference"):
             tx = self.env["payment.transaction"].search(
                 [("reference", "=", payload["reference"])], limit=1
             )
             if tx.installments > 1:
-                payload = {**payload, "installments": {"value": tx.installments}}
-        return super()._adyen_make_request(
-            endpoint,
-            endpoint_param=endpoint_param,
-            payload=payload,
-            method=method,
-            idempotency_key=idempotency_key,
-        )
+                kwargs["payload"] = {
+                    **payload,
+                    "installments": {"value": tx.installments},
+                }
+        return super()._adyen_make_request(endpoint, *args, **kwargs)

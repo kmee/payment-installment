@@ -145,6 +145,20 @@ class TestSaleInstallmentSurcharge(AccountPaymentCommon, SaleCommon, PaymentHttp
         self.assertEqual(invoice.amount_total, 1320.0)
         self.assertFalse(order.copy()._get_installment_surcharge_lines())
 
+    def test_total_paid_above_the_amount_keeps_the_surcharge_of_the_order(self):
+        """The provider adds its own interest to what the payer is charged and
+        records it in `amount_charged`: the surcharge of the order is the
+        interest of the company, and the order is confirmed."""
+        self.enable_post_process_patcher = False
+        tx = self._pay(installments=12)
+        tx.amount_charged = 1500.0
+        tx._set_done()
+        tx._post_process()
+        order = self.sale_order
+        self.assertEqual(order._get_installment_surcharge_lines().price_total, 120.0)
+        self.assertEqual(order.amount_total, 1320.0)
+        self.assertEqual(order.state, "sale")
+
     def test_surcharge_with_taxes_adds_what_the_payer_was_shown(self):
         tax = self.env["account.tax"].create(
             {"name": "Tax 10%", "amount": 10.0, "amount_type": "percent"}

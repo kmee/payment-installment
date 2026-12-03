@@ -3,8 +3,6 @@
 
 from odoo import models
 
-from odoo.addons.payment_adyen import const
-
 
 class PaymentTransaction(models.Model):
     _inherit = "payment.transaction"
@@ -20,12 +18,9 @@ class PaymentTransaction(models.Model):
         installments = additional_data.get("installments.value")
         if installments:
             values["installments"] = int(installments)
-        payment_method = notification_data.get("paymentMethod")
-        if isinstance(payment_method, dict) and payment_method.get("brand"):
-            brand = self.env["payment.method"]._get_from_code(
-                payment_method["brand"], mapping=const.PAYMENT_METHODS_MAPPING
-            )
-            if brand and not brand.is_primary:
-                values["card_brand_id"] = brand.id
+        # The core already stored the brand of the card as the payment method.
+        brand = self.payment_method_id
+        if brand and not brand.is_primary:
+            values["card_brand_id"] = brand.id
         if values:
             self.write(values)
