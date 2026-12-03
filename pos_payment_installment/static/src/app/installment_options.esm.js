@@ -41,9 +41,12 @@ function buildOption(
  *      `interest_charged_by`.
  * @param {Number} amount The amount paid in installments, without interest.
  * @param {Number} decimals Decimal places of the currency.
+ * @param {Boolean} allowSurcharge Whether the options charged by the store are
+ *      offered: without a surcharge product on the configuration there is no
+ *      line to carry the interest.
  * @returns {Object[]} The single payment first, then the options of the plan.
  */
-export function getInstallmentOptions(plan, amount, decimals) {
+export function getInstallmentOptions(plan, amount, decimals, allowSurcharge = true) {
     const minAmount = roundDecimals(plan.min_installment_amount || 0, decimals);
     const options = [buildOption(amount, decimals, 1)];
     const lines = [...plan.line_ids].sort((a, b) => a.installments - b.installments);
@@ -56,6 +59,9 @@ export function getInstallmentOptions(plan, amount, decimals) {
             line.interest_bearer,
             line.interest_charged_by
         );
+        if (option.interest_charged_by === "merchant" && !allowSurcharge) {
+            continue;
+        }
         if (option.installment_amount >= minAmount) {
             options.push(option);
         }

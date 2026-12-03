@@ -7,6 +7,8 @@ from odoo.tests import tagged
 
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 
+from ..hooks import post_init_hook
+
 
 @tagged("post_install", "-at_install")
 class TestPosPaymentInstallment(TestPoSCommon):
@@ -205,6 +207,69 @@ class TestPosPaymentInstallment(TestPoSCommon):
         with self.assertRaises(ValidationError):
             with self.cr.savepoint():
                 payment.write({"installment_interest_charged_by": "merchant"})
+
+    def _notes(self, order):
+        return "".join(order.message_ids.mapped("body"))
+
+    def test_plan_changed_after_the_sale_does_not_refuse_the_order(self):
+        """The sale happened: the order is accepted with the values of the
+        counter and the difference is told on it."""
+        self.plan.line_ids.filtered(lambda line: line.installments == 10).unlink()
+        order = self._sync_order(self.bank_pm1, self._issuer_values())
+        payment = order.payment_ids
+        self.assertEqual(payment.installments, 10)
+        self.assertEqual(payment.installment_interest_amount, 8.0)
+        self.assertIn("does not offer 10 installments", self._notes(order))
+        self.assertIn("accepted", self._notes(order))
+        with self.assertRaises(ValidationError):
+            with self.cr.savepoint():
+                payment.write({"installment_interest_amount": 9.0})
+
+    def test_order_with_matching_installments_has_no_note(self):
+        order = self._sync_order(self.bank_pm1, self._issuer_values())
+        self.assertNotIn("do not match", self._notes(order))
+        self.assertFalse(order.payment_ids._get_installment_divergence())
+
+    def test_installments_without_plan_are_told_not_ignored(self):
+        values = {**self._issuer_values(), "installment_plan_id": False}
+        order = self._sync_order(self.bank_pm1, values)
+        self.assertIn("without an installment plan", self._notes(order))
+        with self.assertRaises(ValidationError):
+            with self.cr.savepoint():
+                order.payment_ids.write({"installments": 5})
+
+    def test_plan_of_another_payment_method_is_told(self):
+        order = self._sync_order(self.cash_pm1, self._issuer_values())
+        self.assertIn("is not the one of the payment method", self._notes(order))
+
+    def test_interest_of_the_store_needs_the_surcharge_product(self):
+        self.config.installment_surcharge_product_id = False
+        order = self._sync_order(self.bank_pm1, self._store_values(), surcharge=10.0)
+        self.assertIn("does not offer 12 installments", self._notes(order))
+        plan = self.plan
+        self.assertNotIn(
+            12,
+            [
+                option["installments"]
+                for option in plan._get_pos_options(
+                    100.0, self.company_currency, allow_surcharge=False
+                )
+            ],
+        )
+
+    def test_post_init_hook_gives_the_product_to_the_configurations(self):
+        self.config.installment_surcharge_product_id = False
+        post_init_hook(self.env)
+        self.assertEqual(
+            self.config.installment_surcharge_product_id, self.surcharge_product
+        )
+
+    def test_special_products_of_every_configuration(self):
+        product = self.create_product("Other surcharge", self.categ_basic, 0, 0)
+        self.config.installment_surcharge_product_id = product
+        special = self.env["pos.config"]._get_special_products()
+        self.assertIn(product, special)
+        self.assertIn(self.surcharge_product, special)
 
     def test_unset_installments_are_one(self):
         order = self._sync_order(

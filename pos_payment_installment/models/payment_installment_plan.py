@@ -19,15 +19,16 @@ class PaymentInstallmentPlan(models.Model):
         "that is not connected to Odoo.",
     )
 
-    def _get_pos_options(self, amount, currency):
+    def _get_pos_options(self, amount, currency, allow_surcharge=True):
         """The options the Point of Sale offers for an amount.
 
         The cashier is the company, so the options whose interest is charged by
-        the company are offered too. The Point of Sale runs the same rules in
+        the company are offered too, if the configuration has the surcharge
+        product that carries it. The Point of Sale runs the same rules in
         JavaScript (`getInstallmentOptions`) on the plan it loads.
         """
         self.ensure_one()
-        return self._get_options(amount, currency, allow_surcharge=True)
+        return self._get_options(amount, currency, allow_surcharge=allow_surcharge)
 
     @api.model
     def _load_pos_data_fields(self, config_id):

@@ -26,3 +26,16 @@ When the payment method splits the transactions, closing the session creates an
 accounting payment for each Point of Sale payment, and it receives the
 installments, the interest and the card data (brand, NSU and authorization code
 of the *Account Payment Installments* module).
+
+**Editing the amount.** The interest follows every key typed on the numpad,
+whoever charges it. Erasing the amount keeps the option for the next digits. When
+the plan no longer offers the option for the amount (below the minimum
+installment, for instance), the line goes back to a single payment, the surcharge
+line leaves the order and the window of the options opens again.
+
+**Orders that do not match the plan.** An order made at the counter is a sale
+that already happened. When it reaches the server with installments that the
+plan does not offer as it is now (the plan was changed after the sale, the Point
+of Sale was offline, a plan that is not the one of the payment method, installments
+without a plan), it is accepted as it was made and a note on the order tells the
+difference. Editing such a payment in the backend is refused.

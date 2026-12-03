@@ -408,8 +408,10 @@ changes in the order) or <em>Company</em> (the store, the order grows).</li>
 <li>For interest charged by the store, check the <em>Installment Surcharge
 Product</em> in the Point of Sale settings (next to the tip product).
 <em>Account Payment Installments</em> ships one, without taxes. Its income
-account receives the interest. Leave it empty to charge no interest
-at the Point of Sale.</li>
+account receives the interest. The installation fills it on the
+existing configurations. Leave it empty to charge no interest at the
+Point of Sale: the options charged by the store are then not offered,
+in the Point of Sale and on the server.</li>
 <li>Give the cashiers the rights they already have: the plans are loaded
 with the rest of the Point of Sale data.</li>
 </ol>
@@ -443,6 +445,19 @@ tests of the other.</p>
 creates an accounting payment for each Point of Sale payment, and it
 receives the installments, the interest and the card data (brand, NSU
 and authorization code of the <em>Account Payment Installments</em> module).</p>
+<p><strong>Editing the amount.</strong> The interest follows every key typed on the
+numpad, whoever charges it. Erasing the amount keeps the option for the
+next digits. When the plan no longer offers the option for the amount
+(below the minimum installment, for instance), the line goes back to a
+single payment, the surcharge line leaves the order and the window of
+the options opens again.</p>
+<p><strong>Orders that do not match the plan.</strong> An order made at the counter is a
+sale that already happened. When it reaches the server with installments
+that the plan does not offer as it is now (the plan was changed after
+the sale, the Point of Sale was offline, a plan that is not the one of
+the payment method, installments without a plan), it is accepted as it
+was made and a note on the order tells the difference. Editing such a
+payment in the backend is refused.</p>
 </div>
 <div class="section" id="known-issues-roadmap">
 <h1><a class="toc-backref" href="#toc-entry-3">Known issues / Roadmap</a></h1>

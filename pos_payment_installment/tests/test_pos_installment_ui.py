@@ -74,7 +74,7 @@ class TestPosInstallmentUi(AccountTestInvoicingHttpCommon):
                 "invoice_journal_id": cls.company_data["default_journal_sale"].id,
             }
         )
-        env["payment.installment.plan"].create(
+        cls.plan = env["payment.installment.plan"].create(
             {
                 "name": "Card in installments",
                 "currency_id": company.currency_id.id,
@@ -137,3 +137,27 @@ class TestPosInstallmentUi(AccountTestInvoicingHttpCommon):
         self.assertEqual(payment.installments, 12)
         self.assertEqual(payment.installment_interest_amount, 10.0)
         self.assertEqual(payment.installment_interest_charged_by, "merchant")
+
+    def test_edit_amount_tour(self):
+        """The interest follows the amount typed on a split payment."""
+        order = self._run_tour("PosPaymentInstallmentEditAmountTour")
+        card = order.payment_ids.filtered(
+            lambda payment: payment.payment_method_id.name == "Card"
+        )
+        cash = order.payment_ids - card
+        self.assertEqual(order.amount_total, 100.0)
+        self.assertEqual(card.amount, 55.0)
+        self.assertEqual(card.installments, 10)
+        self.assertEqual(card.installment_interest_amount, 4.4)
+        self.assertEqual(card.installment_interest_charged_by, "provider")
+        self.assertEqual(cash.amount, 45.0)
+        self.assertFalse(card._get_installment_divergence())
+
+    def test_option_lost_tour(self):
+        """Below the minimum installment the option goes away with its surcharge."""
+        self.plan.min_installment_amount = 5.0
+        order = self._run_tour("PosPaymentInstallmentOptionLostTour")
+        self.assertEqual(order.amount_total, 100.0)
+        self.assertEqual(len(order.lines), 1)
+        self.assertEqual(order.payment_ids.mapped("installments"), [1])
+        self.assertEqual(order.payment_ids.amount, 100.0)
