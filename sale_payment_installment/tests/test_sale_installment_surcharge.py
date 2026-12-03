@@ -40,7 +40,7 @@ class TestSaleInstallmentSurcharge(AccountPaymentCommon, SaleCommon, PaymentHttp
             {"product_uom_qty": 1, "price_unit": 1200.0, "tax_id": [Command.clear()]}
         )
         cls.surcharge_product = cls.env.ref(
-            "sale_payment_installment.product_installment_surcharge"
+            "account_payment_installment.product_installment_surcharge"
         )
         cls.plan = cls.env["payment.installment.plan"].create(
             {

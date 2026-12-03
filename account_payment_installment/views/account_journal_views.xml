@@ -9,7 +9,7 @@
         <field name="arch" type="xml">
             <notebook position="inside">
                 <page
-                    string="Installments"
+                    string="Card Installments"
                     name="installments"
                     invisible="type not in ('bank', 'cash', 'credit')"
                 >

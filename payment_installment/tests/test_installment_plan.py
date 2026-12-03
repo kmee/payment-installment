@@ -1,6 +1,8 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
@@ -84,6 +86,58 @@ class TestInstallmentPlan(InstallmentCommon):
         self.assertEqual([o["installments"] for o in self._options()], [1, 2, 3, 6])
         self.plan.min_installment_amount = 5000.0
         self.assertEqual(self._options(), [])
+
+    def test_interest_charged_by_the_company_needs_the_document(self):
+        self.plan.line_ids = [
+            Command.create(
+                {
+                    "installments": 9,
+                    "interest_percent": 10.0,
+                    "interest_charged_by": "merchant",
+                }
+            )
+        ]
+        line = self.plan.line_ids.filtered(lambda x: x.installments == 9)
+        self.assertTrue(line._is_surcharge())
+        self.assertFalse(
+            self.plan.line_ids.filtered(lambda x: x.installments == 12)._is_surcharge()
+        )
+        self.assertNotIn(9, [o["installments"] for o in self._options()])
+        options = {
+            o["installments"]: o
+            for o in self.plan._get_options(1200.0, self.currency, allow_surcharge=True)
+        }
+        self.assertEqual(options[9]["interest_charged_by"], "merchant")
+        self.assertEqual(options[9]["total_amount"], 1320.0)
+        self.assertNotIn("interest_charged_by", options[12])
+        provider = self.provider
+        self.assertFalse(
+            provider._can_take_installment_surcharge(self.payment_method, 1200.0)
+        )
+        self.assertEqual(
+            provider._get_installment_surcharge_values(self.payment_method), {}
+        )
+        self.assertNotIn(
+            9,
+            [
+                o["installments"]
+                for o in provider._get_document_installment_options(
+                    self.payment_method, 1200.0, self.currency
+                )
+            ],
+        )
+        with patch.object(
+            type(provider), "_can_take_installment_surcharge", return_value=True
+        ):
+            self.assertIn(
+                9,
+                [
+                    o["installments"]
+                    for o in provider._get_document_installment_options(
+                        self.payment_method, 1200.0, self.currency
+                    )
+                ],
+            )
 
     def test_plan_of_the_primary_method_applies_to_its_brands(self):
         brand = self.env["payment.method"].create(

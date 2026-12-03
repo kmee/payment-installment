@@ -1,5 +1,5 @@
-1. Open an installment plan (*Configuration > Online Payments > Installment
-   Plans*).
+1. Open a card installment plan (*Configuration > Online Payments > Card
+   Installment Plans*).
 2. Add the journals of the card payments registered by hand.
 3. To charge interest on invoices, set *Interest Charged By* to *Company* on
    the options concerned and choose the *Interest Account* of the plan

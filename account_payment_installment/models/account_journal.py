@@ -12,7 +12,7 @@ class AccountJournal(models.Model):
         relation="payment_installment_plan_journal_rel",
         column1="journal_id",
         column2="plan_id",
-        string="Installment Plans",
+        string="Card Installment Plans",
     )
 
     def _get_installment_plan(self):

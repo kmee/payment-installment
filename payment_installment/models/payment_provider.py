@@ -8,14 +8,14 @@ class PaymentProvider(models.Model):
     _inherit = "payment.provider"
 
     support_installments = fields.Boolean(
-        string="Installments", compute="_compute_feature_support_fields"
+        string="Card Installments", compute="_compute_feature_support_fields"
     )
     installment_plan_ids = fields.Many2many(
         comodel_name="payment.installment.plan",
         relation="payment_installment_plan_provider_rel",
         column1="provider_id",
         column2="plan_id",
-        string="Installment Plans",
+        string="Card Installment Plans",
     )
 
     def _compute_feature_support_fields(self):
@@ -37,12 +37,48 @@ class PaymentProvider(models.Model):
             and plan.company_id in (self.company_id, self.env["res.company"])
         )[:1]
 
-    def _get_installment_options(self, payment_method, amount, currency):
+    def _get_installment_options(
+        self, payment_method, amount, currency, allow_surcharge=False
+    ):
         """Return the options of the installment selector, or nothing when the
-        single installment is the only one."""
+        single installment is the only one.
+
+        :param bool allow_surcharge: Whether the options whose interest is
+            charged by the company are offered.
+        """
         self.ensure_one()
         plan = self._get_installment_plan(payment_method)
         if not plan or not amount or not currency:
             return []
-        options = plan._get_options(amount, currency)
+        options = plan._get_options(amount, currency, allow_surcharge=allow_surcharge)
         return options if len(options) > 1 else []
+
+    def _get_document_installment_options(
+        self, payment_method, amount, currency, **documents
+    ):
+        """Return the options of the selector, with the ones charged by the
+        company when the document being paid can take the interest.
+
+        :param dict documents: The ids of the documents of the payment form,
+            such as `invoice_id`.
+        """
+        self.ensure_one()
+        return self._get_installment_options(
+            payment_method,
+            amount,
+            currency,
+            allow_surcharge=self._can_take_installment_surcharge(
+                payment_method, amount, **documents
+            ),
+        )
+
+    def _can_take_installment_surcharge(self, payment_method, amount, **documents):
+        """Whether the document being paid can take interest charged by the
+        company. Nothing is known about the document here: the modules that
+        know one (invoice, sales order) override this."""
+        return False
+
+    def _get_installment_surcharge_values(self, payment_method, **documents):
+        """Return what the transaction needs to know about the interest charged
+        by the company, for the document paid."""
+        return {}

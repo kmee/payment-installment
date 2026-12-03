@@ -420,9 +420,9 @@ customer (Cielo truncates it to 13 characters).</li>
 <p>While the provider is in <em>Test Mode</em> the Cielo sandbox is used (with the
 same credentials); set it to <em>Enabled</em> to reach production. Cielo
 settles in BRL only.</p>
-<p><strong>Installments.</strong> Create an installment plan on the <em>Installments</em> tab
-of the provider (module <tt class="docutils literal">payment_installment</tt>). The interest paid by
-the customer is sent to Cielo as <tt class="docutils literal">ByIssuer</tt> (the issuer charges the
+<p><strong>Installments.</strong> Create an installment plan on the <em>Card Installments</em>
+tab of the provider (module <tt class="docutils literal">payment_installment</tt>). The interest paid
+by the customer is sent to Cielo as <tt class="docutils literal">ByIssuer</tt> (the issuer charges the
 payer; Cielo receives the amount without interest). Interest-free
 installments, the interest absorbed by the company and the surcharge
 added by the store are sent as <tt class="docutils literal">ByMerchant</tt>. Cielo only takes Diners,

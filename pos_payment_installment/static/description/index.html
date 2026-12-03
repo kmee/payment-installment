@@ -397,7 +397,7 @@ by the store, which becomes a line of the order, as the tip does.</p>
 <div class="section" id="configuration">
 <h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
 <ol class="arabic simple">
-<li>Create an installment plan (menu <em>Installment Plans</em>, in the
+<li>Create an installment plan (menu <em>Card Installment Plans</em>, in the
 <em>Payments</em> menu of Accounting) and set its <em>PoS Payment Methods</em>: the
 methods whose payments are offered the plan. Use the methods of a
 card terminal that is not connected to Odoo. The currency of the plan
@@ -406,9 +406,10 @@ must be the currency of the Point of Sale.</li>
 customer, who charges it: <em>Provider</em> (the card issuer, nothing
 changes in the order) or <em>Company</em> (the store, the order grows).</li>
 <li>For interest charged by the store, check the <em>Installment Surcharge
-Product</em> in the Point of Sale settings (next to the tip product). The
-module ships one, without taxes. Its income account receives the
-interest. Leave it empty to charge no interest at the Point of Sale.</li>
+Product</em> in the Point of Sale settings (next to the tip product).
+<em>Account Payment Installments</em> ships one, without taxes. Its income
+account receives the interest. Leave it empty to charge no interest
+at the Point of Sale.</li>
 <li>Give the cashiers the rights they already have: the plans are loaded
 with the rest of the Point of Sale data.</li>
 </ol>

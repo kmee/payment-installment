@@ -1,4 +1,4 @@
-1. On the Mercado Pago provider, open the *Installments* tab and create a plan
+1. On the Mercado Pago provider, open the *Card Installments* tab and create a plan
    (see *Payment Installments*).
 2. The payer picks the installments on the payment form and is taken to the
    Mercado Pago checkout with that number of installments.

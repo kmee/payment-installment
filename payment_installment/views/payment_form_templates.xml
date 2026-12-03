@@ -9,7 +9,7 @@
         >
             <t
                 t-set="installment_options"
-                t-value="mode == 'payment' and provider_sudo._get_installment_options(pm_sudo, amount, currency) or []"
+                t-value="mode == 'payment' and provider_sudo._get_document_installment_options(pm_sudo, amount, currency) or []"
             />
             <div
                 t-if="installment_options"
@@ -19,7 +19,7 @@
                 <label
                     class="form-label small text-600"
                     t-attf-for="o_payment_installments_{{provider_sudo.id}}_{{pm_sudo.id}}"
-                >Installments</label>
+                >Card installments</label>
                 <select
                     name="o_payment_installments"
                     class="form-select"
@@ -43,7 +43,7 @@
                 name="o_payment_installment_summary"
                 class="text-600"
             >
-                Paid in <t t-out="tx.installments" /> installments of
+                Paid in <t t-out="tx.installments" /> card installments of
                 <span
                 t-field="tx.installment_amount"
                 t-options="{'widget': 'monetary', 'display_currency': tx.currency_id}"

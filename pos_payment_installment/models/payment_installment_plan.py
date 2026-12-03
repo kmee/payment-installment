@@ -27,9 +27,7 @@ class PaymentInstallmentPlan(models.Model):
         JavaScript (`getInstallmentOptions`) on the plan it loads.
         """
         self.ensure_one()
-        return self.with_context(installment_allow_surcharge=True)._get_options(
-            amount, currency
-        )
+        return self._get_options(amount, currency, allow_surcharge=True)
 
     @api.model
     def _load_pos_data_fields(self, config_id):

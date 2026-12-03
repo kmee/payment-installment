@@ -33,7 +33,14 @@ It is the provider-independent part of the feature:
 - an installment selector in the payment form (eCommerce checkout,
   customer portal, payment links);
 - the number of installments, the interest and the amount charged,
-  stored on the payment transaction.
+  stored on the payment transaction;
+- the card data of the transaction (brand, acquirer reference,
+  authorization code), shared with the payments of the modules that need
+  it;
+- options whose interest is charged by the company: when a module that
+  knows the document being paid (an invoice, a sales order) says it can
+  take the interest, the transaction is created for the amount plus the
+  interest.
 
 Sending the number of installments to the gateway is the job of each
 provider module.
@@ -46,10 +53,10 @@ provider module.
 Configuration
 =============
 
-The *Installments* tab is shown on the providers whose module supports
-installments.
+The *Card Installments* tab is shown on the providers whose module
+supports installments.
 
-1. Open the provider and go to the *Installments* tab.
+1. Open the provider and go to the *Card Installments* tab.
 2. Create a plan: pick the payment methods it applies to (Card by
    default) and add one line per option, with the number of
    installments, the interest in percent of the amount and who pays it.
@@ -83,13 +90,24 @@ transaction stays the amount of the document being paid. When it is paid
 by the company, the option is shown as interest-free and the interest is
 recorded on the transaction.
 
+**Interest charged by the company.** An option can have *Interest
+Charged By* set to *Company*. It is only offered when a module that
+knows the document being paid says the document can take the interest
+(see *Account Payment Installments* for invoices and *Sale Payment
+Installments* for sales orders); the transaction is then created for the
+amount plus the interest and ``amount_charged`` equals its amount.
+
 **For provider modules**
 
 - set ``support_installments`` in ``_compute_feature_support_fields``;
 - read ``installments`` on the transaction when building the payment
   request;
 - write ``installments`` and ``amount_charged`` if the gateway reports
-  other values.
+  other values;
+- write the card data (``card_brand_id``, ``acquirer_reference``,
+  ``authorization_code``) when the gateway returns it;
+- a provider that cannot charge the interest of the company overrides
+  ``_get_installment_options`` to drop those options.
 
 .. |Installment selector on the payment form| image:: https://raw.githubusercontent.com/kmee/payment-installment/18.0/payment_installment/static/description/payment_form.png
 .. |Payment confirmation| image:: https://raw.githubusercontent.com/kmee/payment-installment/18.0/payment_installment/static/description/payment_confirmation.png

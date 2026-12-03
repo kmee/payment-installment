@@ -7,7 +7,7 @@ plan to be offered on invoices.
 
 **Payment registered by hand.** On an invoice, click *Pay* and choose a journal
 of the plan: the wizard asks for the number of installments and the card data
-printed on the terminal receipt. Leave *Installments* empty for a single
+printed on the terminal receipt. Leave *Card Installments* empty for a single
 installment.
 
 ![Register payment wizard](../static/description/register_wizard.png)

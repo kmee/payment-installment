@@ -8,7 +8,7 @@ from odoo.tools import format_amount
 
 class PaymentInstallmentPlan(models.Model):
     _name = "payment.installment.plan"
-    _description = "Payment Installment Plan"
+    _description = "Card Installment Plan"
     _order = "sequence, id"
 
     name = fields.Char(required=True, translate=True)
@@ -57,21 +57,29 @@ class PaymentInstallmentPlan(models.Model):
         for plan in self:
             plan.max_installments = max(plan.line_ids.mapped("installments") or [1])
 
-    def _get_options(self, amount, currency):
+    def _get_options(self, amount, currency, allow_surcharge=False):
         """Return the installment options of the plan for an amount, as dicts.
 
         The single installment is always the first option.
+
+        :param bool allow_surcharge: Whether the options whose interest is
+            charged by the company are offered: only the document being paid
+            knows if it can take that interest.
         """
         self.ensure_one()
         options = [self._prepare_option(amount, currency, 1)]
         min_amount = self._get_min_installment_amount(currency)
         for line in self.line_ids.sorted("installments"):
+            surcharge = line._is_surcharge()
+            if surcharge and not allow_surcharge:
+                continue
             option = self._prepare_option(
                 amount,
                 currency,
                 line.installments,
                 interest_percent=line.interest_percent,
                 interest_bearer=line.interest_bearer,
+                interest_charged_by="merchant" if surcharge else "provider",
             )
             if currency.compare_amounts(option["installment_amount"], min_amount) >= 0:
                 options.append(option)
@@ -95,6 +103,7 @@ class PaymentInstallmentPlan(models.Model):
         installments,
         interest_percent=0.0,
         interest_bearer="customer",
+        interest_charged_by="provider",
     ):
         interest_amount = currency.round(amount * interest_percent / 100)
         payer_interest = interest_amount if interest_bearer == "customer" else 0.0
@@ -106,6 +115,8 @@ class PaymentInstallmentPlan(models.Model):
             "interest_amount": interest_amount,
             "interest_bearer": interest_bearer if interest_amount else False,
         }
+        if interest_charged_by == "merchant":
+            option["interest_charged_by"] = "merchant"
         option["label"] = self._get_option_label(option, currency)
         return option
 
@@ -129,7 +140,7 @@ class PaymentInstallmentPlan(models.Model):
 
 class PaymentInstallmentPlanLine(models.Model):
     _name = "payment.installment.plan.line"
-    _description = "Payment Installment Plan Option"
+    _description = "Card Installment Plan Option"
     _order = "installments"
 
     _sql_constraints = [
@@ -161,6 +172,27 @@ class PaymentInstallmentPlanLine(models.Model):
         "Company: the payer is charged the amount and the company bears the "
         "interest.",
     )
+    interest_charged_by = fields.Selection(
+        selection=[("provider", "Provider"), ("merchant", "Company")],
+        required=True,
+        default="provider",
+        help="Who charges the interest paid by the customer.\n"
+        "Provider: the provider adds it to what it charges; the document being "
+        "paid is not changed.\n"
+        "Company: the company charges it and keeps it, so the document being "
+        "paid has to take it (a posted invoice, a sales order). Only offered "
+        "when the whole document is paid and a module that knows the document "
+        "says it can take the interest.",
+    )
+
+    def _is_surcharge(self):
+        """Whether the option is charged by the company on top of the amount."""
+        self.ensure_one()
+        return bool(
+            self.interest_percent
+            and self.interest_bearer == "customer"
+            and self.interest_charged_by == "merchant"
+        )
 
     @api.depends("installments", "interest_percent", "interest_bearer")
     def _compute_display_name(self):

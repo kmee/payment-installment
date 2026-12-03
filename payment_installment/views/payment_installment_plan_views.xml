@@ -43,6 +43,10 @@
                                 name="interest_bearer"
                                 invisible="not interest_percent"
                             />
+                            <field
+                                name="interest_charged_by"
+                                invisible="not interest_percent or interest_bearer != 'customer'"
+                            />
                         </list>
                     </field>
                 </sheet>

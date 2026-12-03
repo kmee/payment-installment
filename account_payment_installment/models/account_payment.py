@@ -8,7 +8,7 @@ class AccountPayment(models.Model):
     _name = "account.payment"
     _inherit = ["account.payment", "payment.card.mixin"]
 
-    installments = fields.Integer(default=1, copy=False)
+    installments = fields.Integer(string="Card Installments", default=1, copy=False)
     installment_interest_amount = fields.Monetary(
         string="Installment Interest", copy=False
     )

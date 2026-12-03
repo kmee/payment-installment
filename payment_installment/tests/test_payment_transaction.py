@@ -31,6 +31,42 @@ class TestPaymentTransaction(InstallmentCommon):
         self.assertEqual(tx.amount_charged, 1062.5)
         self.assertEqual(tx.installment_amount, 212.5)
 
+    def test_interest_charged_by_the_company_is_in_the_amount(self):
+        tx = self._create_transaction(
+            "redirect",
+            amount=1100.0,
+            installments=10,
+            installment_interest_amount=100.0,
+            installment_interest_bearer="customer",
+            installment_interest_charged_by="merchant",
+        )
+        self.assertEqual(tx.amount_charged, 1100.0)
+        self.assertEqual(tx.installment_amount, 110.0)
+
+    def test_card_data(self):
+        brand = self.env["payment.method"].create(
+            {
+                "name": "Brand",
+                "code": "brand_card_test",
+                "primary_payment_method_id": self.payment_method.id,
+                "active": True,
+            }
+        )
+        tx = self._create_transaction(
+            "redirect",
+            card_brand_id=brand.id,
+            acquirer_reference="123456",
+            authorization_code="A1B2C3",
+        )
+        self.assertEqual(
+            tx._get_card_values(),
+            {
+                "card_brand_id": brand.id,
+                "acquirer_reference": "123456",
+                "authorization_code": "A1B2C3",
+            },
+        )
+
     def test_interest_paid_by_the_company(self):
         tx = self._create_transaction(
             "redirect",

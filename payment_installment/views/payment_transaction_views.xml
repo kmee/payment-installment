@@ -19,6 +19,10 @@
                     invisible="not installment_interest_amount"
                 />
                 <field
+                    name="installment_interest_charged_by"
+                    invisible="installment_interest_bearer != 'customer'"
+                />
+                <field
                     name="amount_charged"
                     invisible="installment_interest_bearer != 'customer'"
                 />

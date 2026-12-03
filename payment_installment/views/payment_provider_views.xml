@@ -9,7 +9,7 @@
         <field name="arch" type="xml">
             <page name="configuration" position="after">
                 <page
-                    string="Installments"
+                    string="Card Installments"
                     name="installments"
                     invisible="not support_installments"
                 >

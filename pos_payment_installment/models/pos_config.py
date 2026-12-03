@@ -12,7 +12,7 @@ class PosConfig(models.Model):
         string="Installment Surcharge Product",
         domain="[('type', '=', 'service')]",
         default=lambda self: self.env.ref(
-            "pos_payment_installment.product_installment_surcharge",
+            "account_payment_installment.product_installment_surcharge",
             raise_if_not_found=False,
         ),
         help="Product of the line added to the order for the interest the store "
