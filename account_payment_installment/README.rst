@@ -40,9 +40,12 @@ is not connected to Odoo:
   of the plan. The invoice is not changed.
 
 Interest charged by the card issuer does not go through the company: it
-is recorded on the payment for information. Interest borne by the
-company is part of what the card acquirer charges (see *Account Card
-Receivable*).
+is recorded on the payment for information.
+
+What belongs to the payment transaction (the option charged by the
+company, the card data, the surcharge added to the amount on the payment
+form) lives in *Payment Installments*; this module is the accounting
+side of it.
 
 **Table of contents**
 
@@ -52,7 +55,7 @@ Receivable*).
 Configuration
 =============
 
-1. Open an installment plan (*Configuration > Online Payments >
+1. Open a card installment plan (*Configuration > Online Payments > Card
    Installment Plans*).
 2. Add the journals of the card payments registered by hand.
 3. To charge interest on invoices, set *Interest Charged By* to
@@ -72,7 +75,7 @@ charged by the company (here 12x at 10%); such options need the
 
 **Payment registered by hand.** On an invoice, click *Pay* and choose a
 journal of the plan: the wizard asks for the number of installments and
-the card data printed on the terminal receipt. Leave *Installments*
+the card data printed on the terminal receipt. Leave *Card Installments*
 empty for a single installment.
 
 |Register payment wizard|

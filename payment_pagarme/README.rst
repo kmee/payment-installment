@@ -59,7 +59,7 @@ Configuration
    documentation does not describe a signature, so the module reads the
    order back from the API with the secret key and uses that answer,
    never the body of the webhook.
-6. Add installment plans (*Payment Installment Plans*) for the card and
+6. Add installment plans (*Card Installment Plans*) for the card and
    link them to the provider. Register the 3DS domain in the dashboard
    when asked.
 7. To issue boletos or Pix when an invoice is posted, create a payment

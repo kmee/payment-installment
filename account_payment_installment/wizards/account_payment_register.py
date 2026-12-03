@@ -15,7 +15,7 @@ class AccountPaymentRegister(models.TransientModel):
     )
     installment_plan_line_id = fields.Many2one(
         comodel_name="payment.installment.plan.line",
-        string="Installments",
+        string="Card Installments",
         domain="[('plan_id', '=', installment_plan_id)]",
         compute="_compute_installment_plan_line_id",
         store=True,
@@ -56,10 +56,11 @@ class AccountPaymentRegister(models.TransientModel):
         line = self.installment_plan_line_id
         if not line:
             return values
-        plan = line.plan_id.with_context(
-            installment_allow_surcharge=self._can_take_installment_surcharge()
+        options = line.plan_id._get_options(
+            self.amount,
+            self.currency_id,
+            allow_surcharge=self._can_take_installment_surcharge(),
         )
-        options = plan._get_options(self.amount, self.currency_id)
         option = next(
             (opt for opt in options if opt["installments"] == line.installments), None
         )

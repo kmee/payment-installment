@@ -16,5 +16,8 @@ connected to Odoo:
   is not changed.
 
 Interest charged by the card issuer does not go through the company: it is
-recorded on the payment for information. Interest borne by the company is part
-of what the card acquirer charges (see *Account Card Receivable*).
+recorded on the payment for information.
+
+What belongs to the payment transaction (the option charged by the company, the
+card data, the surcharge added to the amount on the payment form) lives in
+*Payment Installments*; this module is the accounting side of it.

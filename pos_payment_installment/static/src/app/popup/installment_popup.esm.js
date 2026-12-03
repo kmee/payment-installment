@@ -13,7 +13,7 @@ export class InstallmentPopup extends Component {
         close: Function,
     };
     static defaultProps = {
-        title: _t("Installments"),
+        title: _t("Card installments"),
         installments: 1,
     };
 

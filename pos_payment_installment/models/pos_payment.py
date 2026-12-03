@@ -10,10 +10,10 @@ class PosPayment(models.Model):
 
     installment_plan_id = fields.Many2one(
         comodel_name="payment.installment.plan",
-        string="Installment Plan",
+        string="Card Installment Plan",
         copy=False,
     )
-    installments = fields.Integer(default=1, copy=False)
+    installments = fields.Integer(string="Card Installments", default=1, copy=False)
     installment_interest_amount = fields.Monetary(
         string="Installment Interest",
         currency_field="currency_id",

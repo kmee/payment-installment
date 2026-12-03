@@ -36,7 +36,7 @@ class TestPosPaymentInstallment(TestPoSCommon):
             }
         )
         cls.surcharge_product = cls.env.ref(
-            "pos_payment_installment.product_installment_surcharge"
+            "account_payment_installment.product_installment_surcharge"
         )
 
     def setUp(self):

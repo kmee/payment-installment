@@ -388,9 +388,11 @@ settles the invoice and the interest is posted to the interest account
 of the plan. The invoice is not changed.</li>
 </ul>
 <p>Interest charged by the card issuer does not go through the company: it
-is recorded on the payment for information. Interest borne by the
-company is part of what the card acquirer charges (see <em>Account Card
-Receivable</em>).</p>
+is recorded on the payment for information.</p>
+<p>What belongs to the payment transaction (the option charged by the
+company, the card data, the surcharge added to the amount on the payment
+form) lives in <em>Payment Installments</em>; this module is the accounting
+side of it.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -408,7 +410,7 @@ Receivable</em>).</p>
 <div class="section" id="configuration">
 <h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
 <ol class="arabic simple">
-<li>Open an installment plan (<em>Configuration &gt; Online Payments &gt;
+<li>Open a card installment plan (<em>Configuration &gt; Online Payments &gt; Card
 Installment Plans</em>).</li>
 <li>Add the journals of the card payments registered by hand.</li>
 <li>To charge interest on invoices, set <em>Interest Charged By</em> to
@@ -426,7 +428,7 @@ charged by the company (here 12x at 10%); such options need the
 <p><img alt="Installment plan with journals and interest account" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/plan.png" /></p>
 <p><strong>Payment registered by hand.</strong> On an invoice, click <em>Pay</em> and choose a
 journal of the plan: the wizard asks for the number of installments and
-the card data printed on the terminal receipt. Leave <em>Installments</em>
+the card data printed on the terminal receipt. Leave <em>Card Installments</em>
 empty for a single installment.</p>
 <p><img alt="Register payment wizard" src="https://raw.githubusercontent.com/kmee/payment-installment/18.0/account_payment_installment/static/description/register_wizard.png" /></p>
 <p>The payment keeps what was chosen. With interest charged by the card

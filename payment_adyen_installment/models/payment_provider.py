@@ -14,11 +14,13 @@ class PaymentProvider(models.Model):
         )
         return res
 
-    def _get_installment_options(self, payment_method, amount, currency):
+    def _get_installment_options(self, payment_method, amount, currency, **kwargs):
         """Adyen charges the amount of the transaction: an option whose interest
         the customer pays to the issuer would be charged without it. Only the
         options without interest for the payer are offered."""
-        options = super()._get_installment_options(payment_method, amount, currency)
+        options = super()._get_installment_options(
+            payment_method, amount, currency, **kwargs
+        )
         if self.code != "adyen":
             return options
         options = [

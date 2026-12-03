@@ -9,7 +9,7 @@
 5. **Reference Prefix**: letters and digits put before the transaction number in the
    order code sent to Rede (16 characters at most). Use a different prefix for each
    database that shares the same PV.
-6. Create an installment plan for the provider (*Payment Installment Plans*), with up
+6. Create an installment plan for the provider (*Card Installment Plans*), with up
    to 12 installments. Rede does not calculate interest: the interest of an option is
    added to the amount charged when the customer pays it.
 7. For Pix, ask Rede (call center 4001 4433 or 0800 728 4433) to register the webhook

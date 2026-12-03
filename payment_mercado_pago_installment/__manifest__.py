@@ -10,6 +10,6 @@
     "license": "AGPL-3",
     "development_status": "Beta",
     "maintainers": ["mileo"],
-    "depends": ["payment_mercado_pago", "account_payment_installment"],
+    "depends": ["payment_mercado_pago", "payment_installment"],
     "auto_install": True,
 }

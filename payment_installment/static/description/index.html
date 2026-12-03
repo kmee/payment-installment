@@ -380,7 +380,14 @@ a minimum installment amount;</li>
 <li>an installment selector in the payment form (eCommerce checkout,
 customer portal, payment links);</li>
 <li>the number of installments, the interest and the amount charged,
-stored on the payment transaction.</li>
+stored on the payment transaction;</li>
+<li>the card data of the transaction (brand, acquirer reference,
+authorization code), shared with the payments of the modules that need
+it;</li>
+<li>options whose interest is charged by the company: when a module that
+knows the document being paid (an invoice, a sales order) says it can
+take the interest, the transaction is created for the amount plus the
+interest.</li>
 </ul>
 <p>Sending the number of installments to the gateway is the job of each
 provider module.</p>
@@ -401,10 +408,10 @@ provider module.</p>
 </div>
 <div class="section" id="configuration">
 <h1><a class="toc-backref" href="#toc-entry-1">Configuration</a></h1>
-<p>The <em>Installments</em> tab is shown on the providers whose module supports
-installments.</p>
+<p>The <em>Card Installments</em> tab is shown on the providers whose module
+supports installments.</p>
 <ol class="arabic simple">
-<li>Open the provider and go to the <em>Installments</em> tab.</li>
+<li>Open the provider and go to the <em>Card Installments</em> tab.</li>
 <li>Create a plan: pick the payment methods it applies to (Card by
 default) and add one line per option, with the number of
 installments, the interest in percent of the amount and who pays it.</li>
@@ -427,13 +434,23 @@ amount plus the interest (<em>Amount Charged</em>); the amount of the
 transaction stays the amount of the document being paid. When it is paid
 by the company, the option is shown as interest-free and the interest is
 recorded on the transaction.</p>
+<p><strong>Interest charged by the company.</strong> An option can have <em>Interest
+Charged By</em> set to <em>Company</em>. It is only offered when a module that
+knows the document being paid says the document can take the interest
+(see <em>Account Payment Installments</em> for invoices and <em>Sale Payment
+Installments</em> for sales orders); the transaction is then created for the
+amount plus the interest and <tt class="docutils literal">amount_charged</tt> equals its amount.</p>
 <p><strong>For provider modules</strong></p>
 <ul class="simple">
 <li>set <tt class="docutils literal">support_installments</tt> in <tt class="docutils literal">_compute_feature_support_fields</tt>;</li>
 <li>read <tt class="docutils literal">installments</tt> on the transaction when building the payment
 request;</li>
 <li>write <tt class="docutils literal">installments</tt> and <tt class="docutils literal">amount_charged</tt> if the gateway reports
-other values.</li>
+other values;</li>
+<li>write the card data (<tt class="docutils literal">card_brand_id</tt>, <tt class="docutils literal">acquirer_reference</tt>,
+<tt class="docutils literal">authorization_code</tt>) when the gateway returns it;</li>
+<li>a provider that cannot charge the interest of the company overrides
+<tt class="docutils literal">_get_installment_options</tt> to drop those options.</li>
 </ul>
 </div>
 <div class="section" id="known-issues-roadmap">

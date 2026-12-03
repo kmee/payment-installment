@@ -1,8 +1,10 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
 from urllib.parse import urlencode
 
+from odoo import Command
 from odoo.tests import JsonRpcException, tagged
 from odoo.tools import mute_logger
 
@@ -43,6 +45,44 @@ class TestPaymentFlows(InstallmentCommon, PaymentHttpCommon):
         self.assertEqual(tx.installment_interest_amount, 120.0)
         self.assertEqual(tx.amount_charged, 1320.0)
         self.assertEqual(tx.installment_interest_bearer, "customer")
+
+    def test_transaction_route_adds_the_interest_charged_by_the_company(self):
+        self.plan.line_ids = [
+            Command.create(
+                {
+                    "installments": 9,
+                    "interest_percent": 10.0,
+                    "interest_charged_by": "merchant",
+                }
+            )
+        ]
+        provider_class = type(self.provider)
+        with patch.object(
+            provider_class, "_can_take_installment_surcharge", return_value=True
+        ):
+            processing_values = self._get_processing_values(
+                **self._route_values(installments=9)
+            )
+        tx = self._get_tx(processing_values["reference"])
+        self.assertEqual(tx.installments, 9)
+        self.assertEqual(tx.amount, 1320.0)
+        self.assertEqual(tx.installment_interest_amount, 120.0)
+        self.assertEqual(tx.installment_interest_charged_by, "merchant")
+        self.assertEqual(tx.amount_charged, 1320.0)
+
+    @mute_logger("odoo.http")
+    def test_interest_charged_by_the_company_needs_the_document(self):
+        self.plan.line_ids = [
+            Command.create(
+                {
+                    "installments": 9,
+                    "interest_percent": 10.0,
+                    "interest_charged_by": "merchant",
+                }
+            )
+        ]
+        with self.assertRaises(JsonRpcException):
+            self._get_processing_values(**self._route_values(installments=9))
 
     @mute_logger("odoo.http")
     def test_transaction_route_rejects_installments_not_offered(self):

@@ -54,7 +54,7 @@ class TestL10nBrSalePaymentInstallment(TransactionCase):
         )
         cls.line_big, cls.line_small = cls.order.order_line
         cls.surcharge_product = cls.env.ref(
-            "sale_payment_installment.product_installment_surcharge"
+            "account_payment_installment.product_installment_surcharge"
         )
 
     def _shares(self):

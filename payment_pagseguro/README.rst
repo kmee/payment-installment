@@ -55,7 +55,7 @@ Configuration
    authenticates the payer if possible and goes on if not; *Required*
    refuses a card that was not authenticated. PagBank must have 3DS
    enabled for the account.
-5. Create an installment plan in the *Installments* tab (see
+5. Create an installment plan in the *Card Installments* tab (see
    ``payment_installment``). The interest of an option paid by the
    customer is sent to PagBank as the interest of the buyer
    (``amount.fees.buyer.interest``).

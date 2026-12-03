@@ -12,7 +12,6 @@
     "maintainers": ["mileo"],
     "depends": ["sale", "account_payment_installment"],
     "data": [
-        "data/product_data.xml",
         "views/payment_installment_plan_views.xml",
         "views/payment_form_templates.xml",
     ],

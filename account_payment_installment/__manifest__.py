@@ -13,6 +13,7 @@
     "depends": ["account_payment", "payment_installment"],
     "data": [
         "security/ir.model.access.csv",
+        "data/product_data.xml",
         "views/account_journal_views.xml",
         "views/account_payment_views.xml",
         "views/payment_installment_plan_views.xml",

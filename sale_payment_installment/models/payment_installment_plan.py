@@ -12,7 +12,7 @@ class PaymentInstallmentPlan(models.Model):
         string="Surcharge Product",
         domain="[('type', '=', 'service')]",
         default=lambda self: self.env.ref(
-            "sale_payment_installment.product_installment_surcharge",
+            "account_payment_installment.product_installment_surcharge",
             raise_if_not_found=False,
         ),
         help="Product of the line added to the sales order for the interest "

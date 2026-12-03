@@ -12,7 +12,7 @@ While the provider is in *Test Mode* the Cielo sandbox is used (with the same
 credentials); set it to *Enabled* to reach production. Cielo settles in
 BRL only.
 
-**Installments.** Create an installment plan on the *Installments* tab of the
+**Installments.** Create an installment plan on the *Card Installments* tab of the
 provider (module `payment_installment`). The interest paid by the customer is
 sent to Cielo as `ByIssuer` (the issuer charges the payer; Cielo receives the
 amount without interest). Interest-free installments, the interest absorbed by
