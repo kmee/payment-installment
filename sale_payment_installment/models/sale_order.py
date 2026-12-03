@@ -63,7 +63,28 @@ class SaleOrder(models.Model):
             if self.currency_id.is_zero(added - amount) or not added:
                 break
             line.price_unit = line.price_unit * amount / added
+        self._fit_installment_surcharge(line, total_before, amount)
         return line
+
+    def _fit_installment_surcharge(self, line, total_before, amount):
+        """With a tax on the line, a cent more or less on the price can skip the
+        amount to match: keep the price whose total is the interest or, failing
+        that, the closest one that does not exceed it, so that the order is not
+        left with a cent that the payment does not cover."""
+        self.ensure_one()
+        currency = self.currency_id
+        if currency.is_zero(self.amount_total - total_before - amount):
+            return
+        base = line.price_unit
+        best = None
+        for step in (0, -1, 1, -2, 2, -3, 3):
+            line.price_unit = base + step * currency.rounding
+            gap = amount - (self.amount_total - total_before)
+            if currency.is_zero(gap):
+                return
+            if gap > 0 and (best is None or gap < best[0]):
+                best = (gap, line.price_unit)
+        line.price_unit = best[1] if best else base
 
     def _prepare_installment_surcharge_line_vals(self, product, installments, amount):
         self.ensure_one()

@@ -42,13 +42,27 @@ class AccountPaymentRegister(models.TransientModel):
                 wizard.installment_plan_line_id = False
 
     def _can_take_installment_surcharge(self):
+        """Whether the whole invoice is paid and the payment can post the
+        interest of the company."""
         self.ensure_one()
-        invoices = self.line_ids.move_id
-        return bool(
-            len(invoices) == 1
-            and self.installment_plan_id.interest_account_id
-            and invoices._can_take_installment_surcharge(self.amount)
-        )
+        invoice = self.line_ids.move_id
+        plan = self.installment_plan_id
+        if (
+            len(invoice) != 1
+            or not plan
+            or not plan._get_interest_account(self.company_id)
+            or not self.payment_method_line_id._can_post_interest()
+            or not invoice._can_take_installment_surcharge()
+        ):
+            return False
+        # The wizard can be in another currency than the invoice: the amount
+        # due is compared in the currency of the payment.
+        due = invoice.amount_residual
+        if invoice.currency_id != self.currency_id:
+            due = invoice.currency_id._convert(
+                due, self.currency_id, self.company_id, self.payment_date
+            )
+        return not self.currency_id.compare_amounts(self.amount, due)
 
     def _get_installment_payment_values(self):
         self.ensure_one()
@@ -96,7 +110,9 @@ class AccountPaymentRegister(models.TransientModel):
                 *payment_vals.get("write_off_line_vals", []),
                 {
                     "name": _("Installment interest (%sx)", values["installments"]),
-                    "account_id": self.installment_plan_id.interest_account_id.id,
+                    "account_id": self.installment_plan_id._get_interest_account(
+                        self.company_id
+                    ).id,
                     "partner_id": self.partner_id.id,
                     "amount_currency": -interest,
                     "balance": -self.currency_id._convert(

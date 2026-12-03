@@ -85,6 +85,15 @@ class TestPaymentFlows(InstallmentCommon, PaymentHttpCommon):
             self._get_processing_values(**self._route_values(installments=9))
 
     @mute_logger("odoo.http")
+    def test_installments_that_are_not_a_number_are_refused(self):
+        with self.assertRaisesRegex(JsonRpcException, "not valid"):
+            self._get_processing_values(**self._route_values(installments="abc"))
+        processing_values = self._get_processing_values(
+            **self._route_values(installments="")
+        )
+        self.assertEqual(self._get_tx(processing_values["reference"]).installments, 1)
+
+    @mute_logger("odoo.http")
     def test_transaction_route_rejects_installments_not_offered(self):
         with self.assertRaises(JsonRpcException):
             self._get_processing_values(**self._route_values(installments=7))

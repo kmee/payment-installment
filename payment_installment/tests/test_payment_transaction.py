@@ -3,6 +3,7 @@
 
 from odoo.tests import tagged
 
+from ..hooks import pre_init_hook
 from .test_installment_plan import InstallmentCommon
 
 
@@ -77,3 +78,19 @@ class TestPaymentTransaction(InstallmentCommon):
         )
         self.assertEqual(tx.amount_charged, 1000.0)
         self.assertEqual(tx.installment_amount, 100.0)
+
+    def test_pre_init_hook_fills_the_columns_of_the_transactions(self):
+        tx = self._create_transaction("redirect", amount=1000.0)
+        self.env.flush_all()
+        cr = self.env.cr
+        for column in ("amount_charged", "installment_amount", "installments"):
+            cr.execute(f"ALTER TABLE payment_transaction DROP COLUMN {column}")  # noqa: S608
+        pre_init_hook(self.env)
+        self.env.invalidate_all()
+        cr.execute(
+            "SELECT installments, amount_charged, installment_amount "
+            "FROM payment_transaction WHERE id = %s",
+            (tx.id,),
+        )
+        self.assertEqual(cr.fetchone(), (1, 1000.0, 1000.0))
+        pre_init_hook(self.env)
