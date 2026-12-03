@@ -98,8 +98,14 @@ and authorization code of the *Account Payment Installments* module).
 numpad, whoever charges it. Erasing the amount keeps the option for the
 next digits. When the plan no longer offers the option for the amount
 (below the minimum installment, for instance), the line goes back to a
-single payment, the surcharge line leaves the order and the window of
-the options opens again.
+single payment and the surcharge line leaves the order. Nothing opens
+while the cashier types: the line shows the notice *Installments reset:
+below the minimum*. When the cashier validates the order, the window of
+the options opens for each marked line that has options for its amount
+now (the option chosen before is selected if it is offered again).
+Choosing an option goes on with the validation using the new value;
+discarding the window stops it. A marked line with no option for its
+amount stays a single payment, without asking.
 
 **Orders that do not match the plan.** An order made at the counter is a
 sale that already happened. When it reaches the server with installments

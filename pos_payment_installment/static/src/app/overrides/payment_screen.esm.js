@@ -11,15 +11,41 @@ patch(PaymentScreen.prototype, {
         this.currentOrder.syncInstallmentSurcharge();
     },
 
-    updateSelectedPaymentline() {
-        const result = super.updateSelectedPaymentline(...arguments);
-        const line = this.selectedPaymentLine;
-        if (line?.installmentOptionLost) {
-            // The plan no longer offers the option for the amount typed.
-            line.installmentOptionLost = false;
-            this.askInstallments(line);
+    /**
+     * The payment lines whose installments were reset while the cashier typed
+     * the amount are reviewed before the order is validated: the window of the
+     * options opens for each one that has options for its amount now. Cancelling
+     * the window stops the validation; a line with no option for its amount
+     * stays a single payment, without asking.
+     */
+    async validateOrder() {
+        // Flush the digits still waiting in the numpad buffer.
+        this.numberBuffer.capture();
+        for (const line of [...this.paymentLines]) {
+            if (!line.installmentsToReview) {
+                continue;
+            }
+            const review = line.installmentsToReview;
+            line.installmentsToReview = false;
+            if (line.amount <= 0) {
+                continue;
+            }
+            const options = getInstallmentOptions(
+                review.plan,
+                line.amount,
+                this.pos.currency.decimal_places,
+                this.pos.allowInstallmentSurcharge
+            );
+            if (options.length < 2) {
+                continue;
+            }
+            const asked = await this.askInstallments(line, review);
+            if (!asked) {
+                line.installmentsToReview = review;
+                return;
+            }
         }
-        return result;
+        return super.validateOrder(...arguments);
     },
 
     async addNewPaymentLine() {
@@ -34,15 +60,17 @@ patch(PaymentScreen.prototype, {
      * A payment method with an installment plan opens the popup with the
      * options for the amount of the new payment line. Without a plan, or for a
      * terminal that is connected to Odoo, nothing changes.
+     *
+     * @returns {Promise<Boolean>} Whether the cashier chose an option.
      */
-    async askInstallments(line) {
+    async askInstallments(line, review = null) {
         const paymentMethod = line?.payment_method_id;
         if (!paymentMethod || paymentMethod.use_payment_terminal) {
-            return;
+            return false;
         }
-        const plan = this.pos.getInstallmentPlan(paymentMethod);
+        const plan = review?.plan || this.pos.getInstallmentPlan(paymentMethod);
         if (!plan || line.amount <= 0) {
-            return;
+            return false;
         }
         const base = line.amount;
         const options = getInstallmentOptions(
@@ -53,10 +81,15 @@ patch(PaymentScreen.prototype, {
         );
         const payload = await makeAwaitable(this.dialog, InstallmentPopup, {
             options,
-            installments: line.installments,
+            // The option the cashier had chosen, when it is offered again.
+            installments: options.some(
+                (option) => option.installments === review?.installments
+            )
+                ? review.installments
+                : line.installments,
         });
         if (!payload) {
-            return;
+            return false;
         }
         line.setInstallments(plan, payload.installments, base, {
             payment_ref_no: payload.nsu,
@@ -64,5 +97,6 @@ patch(PaymentScreen.prototype, {
             card_brand: payload.brand,
         });
         this.numberBuffer.reset();
+        return true;
     },
 });

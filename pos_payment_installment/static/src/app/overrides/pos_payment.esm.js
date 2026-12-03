@@ -10,6 +10,10 @@ patch(PosPayment.prototype, {
     setup(vals) {
         super.setup(...arguments);
         this.installments = vals.installments || 1;
+        // Client only: the plan and the option the cashier had chosen before
+        // the amount typed made them disappear. The payment screen asks again
+        // when the order is validated, never while the cashier types.
+        this.installmentsToReview = false;
     },
 
     /**
@@ -59,6 +63,7 @@ patch(PosPayment.prototype, {
             values.card_brand = card.card_brand;
         }
         this.update(values);
+        this.installmentsToReview = false;
         order.syncInstallmentSurcharge();
     },
 
@@ -103,10 +108,16 @@ patch(PosPayment.prototype, {
             )
         ) {
             // The plan no longer offers the option for this amount (below the
-            // minimum installment, for instance): back to a single payment, and
-            // the payment screen asks again.
+            // minimum installment, for instance): back to a single payment,
+            // without the surcharge. The cashier is still typing, so nothing
+            // opens: the line is marked and the payment screen asks again when
+            // the order is validated.
+            const lost = {
+                plan: this.installment_plan_id,
+                installments: this.installments,
+            };
             this.setInstallments(false, 1, base);
-            this.installmentOptionLost = true;
+            this.installmentsToReview = lost;
             return;
         }
         this.setInstallments(this.installment_plan_id, this.installments, base);
