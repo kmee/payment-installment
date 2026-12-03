@@ -10,6 +10,7 @@
     "license": "AGPL-3",
     "development_status": "Beta",
     "maintainers": ["mileo"],
+    "pre_init_hook": "pre_init_hook",
     "depends": ["payment"],
     "data": [
         "security/ir.model.access.csv",

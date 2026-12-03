@@ -1,11 +1,15 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
 from odoo import Command
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+
+from ..hooks import pre_init_hook
 
 
 @tagged("post_install", "-at_install")
@@ -16,6 +20,8 @@ class TestAccountPaymentInstallment(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.journal = cls.company_data["default_journal_bank"]
+        cls.other_company_data = cls.setup_other_company()
+        cls.foreign_currency = cls.setup_other_currency("EUR")
         cls.plan = cls.env["payment.installment.plan"].create(
             {
                 "name": "Card terminal",
@@ -138,3 +144,88 @@ class TestAccountPaymentInstallment(AccountTestInvoicingCommon):
             lambda line: line.account_id == self.interest_account
         )
         self.assertEqual(interest.credit, 120.0)
+
+    def test_pending_payments_account_is_needed_to_post_the_interest(self):
+        self.plan.interest_account_id = self.interest_account
+        wizard = self._wizard(installment_plan_line_id=self._line(12).id)
+        line = wizard.payment_method_line_id
+        self.assertTrue(wizard._can_take_installment_surcharge())
+        line.payment_account_id = False
+        account_move_class = type(self.env["account.move"])
+        with patch.object(
+            account_move_class, "_get_invoice_in_payment_state", return_value="paid"
+        ):
+            # The Community edition sets the account when the payment is created.
+            self.assertTrue(wizard._can_take_installment_surcharge())
+        with patch.object(
+            account_move_class,
+            "_get_invoice_in_payment_state",
+            return_value="in_payment",
+        ):
+            self.assertFalse(wizard._can_take_installment_surcharge())
+            with self.assertRaises(UserError):
+                wizard._create_payments()
+        self.assertFalse(self.env["account.payment.method.line"]._can_post_interest())
+
+    def test_whole_invoice_is_compared_in_the_currency_of_the_payment(self):
+        self.plan.interest_account_id = self.interest_account
+        foreign = self.foreign_currency
+        wizard = self._wizard(currency_id=foreign.id)
+        self.assertEqual(wizard.currency_id, foreign)
+        self.assertTrue(wizard._can_take_installment_surcharge())
+        wizard.amount = wizard.amount / 2
+        self.assertFalse(wizard._can_take_installment_surcharge())
+
+    def test_plan_of_a_company_has_its_own_journals_and_account(self):
+        other = self.other_company_data["company"]
+        with self.assertRaises(ValidationError):
+            self.plan.company_id = other
+        plan = self.plan.copy({"company_id": other.id, "journal_ids": False})
+        with self.assertRaises(ValidationError):
+            plan.interest_account_id = self.interest_account
+        plan.interest_account_id = self.other_company_data["default_account_revenue"]
+        self.assertTrue(plan._get_interest_account(other))
+
+    def test_plan_without_company_serves_the_company_of_the_account(self):
+        self.plan.interest_account_id = self.interest_account
+        self.assertTrue(self.plan._get_interest_account(self.env.company))
+        other = self.other_company_data["company"]
+        self.assertFalse(self.plan._get_interest_account(other))
+
+    def test_accounting_readonly_user_reads_the_plan(self):
+        user = self.env["res.users"].create(
+            {
+                "name": "Readonly",
+                "login": "installment_readonly",
+                "groups_id": [
+                    Command.set(
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref("account.group_account_readonly").id,
+                        ]
+                    )
+                ],
+            }
+        )
+        plan = self.plan.with_user(user)
+        self.assertEqual(plan.line_ids[:1].installments, 3)
+        self.assertEqual(plan.journal_ids, self.journal)
+        with self.assertRaises(AccessError):
+            plan.name = "Changed"
+
+    def test_pre_init_hook_fills_the_columns_of_the_payments(self):
+        payment = self._wizard()._create_payments()
+        self.env.flush_all()
+        cr = self.env.cr
+        cr.execute("ALTER TABLE account_payment DROP COLUMN amount_charged")
+        cr.execute("ALTER TABLE account_payment DROP COLUMN installment_amount")
+        cr.execute("ALTER TABLE account_payment DROP COLUMN installments")
+        pre_init_hook(self.env)
+        self.env.invalidate_all()
+        cr.execute(
+            "SELECT installments, amount_charged, installment_amount "
+            "FROM account_payment WHERE id = %s",
+            (payment.id,),
+        )
+        self.assertEqual(cr.fetchone(), (1, 1200.0, 1200.0))
+        pre_init_hook(self.env)

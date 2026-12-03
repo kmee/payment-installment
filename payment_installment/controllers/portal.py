@@ -24,7 +24,9 @@ class PaymentPortal(payment_portal.PaymentPortal):
         When the interest is charged by the company, the transaction is created
         for the amount plus the interest.
         """
-        installments = int(installments or 1)
+        installments = self._cast_as_int(installments or 1)
+        if installments is None:
+            raise ValidationError(_("The number of installments is not valid."))
         if installments > 1:
             documents = self._get_installment_documents(custom_create_values, kwargs)
             option = self._get_installment_option(installments, documents, **kwargs)

@@ -1,6 +1,8 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import JsonRpcException, tagged
@@ -171,6 +173,56 @@ class TestSaleInstallmentSurcharge(AccountPaymentCommon, SaleCommon, PaymentHttp
         self.assertEqual(order._get_installment_surcharge_lines().price_total, 120.0)
         self.assertEqual(order.amount_total, 1320.0)
         self.assertEqual(order.state, "sale")
+
+    def test_surcharge_with_taxes_never_exceeds_what_was_paid(self):
+        """No price with a 10% tax gives a total of 0.05: the line takes the
+        closest total below it, so that the payment covers the order."""
+        tax = self.env["account.tax"].create(
+            {"name": "Tax 10%", "amount": 10.0, "amount_type": "percent"}
+        )
+        self.surcharge_product.taxes_id = [Command.set(tax.ids)]
+        order = self.sale_order
+        total_before = order.amount_total
+        order._set_installment_surcharge(self.surcharge_product, 12, 0.05)
+        added = order.currency_id.round(order.amount_total - total_before)
+        self.assertLessEqual(added, 0.05)
+        self.assertGreaterEqual(added, 0.04)
+
+    def test_order_confirmed_meanwhile_is_told_about_the_surcharge(self):
+        self.enable_post_process_patcher = False
+        tx = self._pay(installments=12)
+        order = self.sale_order
+        order.action_confirm()
+        tx._set_done()
+        tx._post_process()
+        self.assertFalse(order._get_installment_surcharge_lines())
+        messages = "".join(order.message_ids.mapped("body"))
+        self.assertIn("no longer a quotation", messages)
+        self.assertIn(tx.reference, messages)
+
+    def test_failure_adding_the_surcharge_does_not_undo_the_post_processing(self):
+        self.enable_post_process_patcher = False
+        tx = self._pay(installments=12)
+        order = self.sale_order
+        order_class = type(order)
+        with (
+            patch.object(
+                order_class,
+                "_set_installment_surcharge",
+                side_effect=UserError("No account"),
+            ),
+            self.assertLogs(
+                "odoo.addons.sale_payment_installment.models.payment_transaction",
+                level="ERROR",
+            ),
+        ):
+            tx._set_done()
+            tx._post_process()
+        self.assertEqual(tx.state, "done")
+        self.assertFalse(order._get_installment_surcharge_lines())
+        messages = "".join(order.message_ids.mapped("body"))
+        self.assertIn("could not be added", messages)
+        self.assertIn("No account", messages)
 
     def test_interest_of_the_provider_or_of_the_company_leaves_the_order_alone(self):
         tx = self._pay(installments=10)
