@@ -154,10 +154,34 @@ class TestPosInstallmentUi(AccountTestInvoicingHttpCommon):
         self.assertFalse(card._get_installment_divergence())
 
     def test_option_lost_tour(self):
-        """Below the minimum installment the option goes away with its surcharge."""
+        """Below the minimum installment the option goes away with its surcharge,
+        and a line with no option left is validated as a single payment."""
         self.plan.min_installment_amount = 5.0
         order = self._run_tour("PosPaymentInstallmentOptionLostTour")
+        card = order.payment_ids.filtered(
+            lambda payment: payment.payment_method_id.name == "Card"
+        )
+        cash = order.payment_ids - card
         self.assertEqual(order.amount_total, 100.0)
         self.assertEqual(len(order.lines), 1)
-        self.assertEqual(order.payment_ids.mapped("installments"), [1])
-        self.assertEqual(order.payment_ids.amount, 100.0)
+        self.assertEqual(card.installments, 1)
+        self.assertEqual(card.amount, 1.0)
+        self.assertEqual(cash.amount, 99.0)
+
+    def test_typing_below_minimum_tour(self):
+        """The cashier types 50 over a 12x line: the window waits for the
+        validation, and the option chosen there is the one paid."""
+        self.plan.min_installment_amount = 5.0
+        order = self._run_tour("PosPaymentInstallmentTypingTour")
+        card = order.payment_ids.filtered(
+            lambda payment: payment.payment_method_id.name == "Card"
+        )
+        cash = order.payment_ids - card
+        self.assertEqual(order.amount_total, 100.0)
+        self.assertEqual(len(order.lines), 1)
+        self.assertEqual(card.amount, 50.0)
+        self.assertEqual(card.installments, 10)
+        self.assertEqual(card.installment_interest_amount, 4.0)
+        self.assertEqual(card.installment_interest_charged_by, "provider")
+        self.assertEqual(card.payment_ref_no, "123456")
+        self.assertEqual(cash.amount, 50.0)

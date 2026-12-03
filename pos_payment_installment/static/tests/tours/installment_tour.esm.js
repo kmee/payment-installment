@@ -302,9 +302,27 @@ registry.category("web_tour.tours").add("PosPaymentInstallmentEditAmountTour", {
         ].flat(),
 });
 
+function noInstallmentPopup() {
+    return {
+        content: "the window of the installments is not open",
+        trigger: "body:not(:has(.o_installment_popup))",
+    };
+}
+
+function reviewBadge(isShown = true) {
+    return {
+        content: `the line ${isShown ? "shows" : "does not show"} the notice`,
+        trigger: isShown
+            ? ".paymentlines .paymentline .o_installment_review"
+            : ".paymentlines:not(:has(.o_installment_review))",
+    };
+}
+
 // The plan stops offering the option when the amount of the line falls below
-// the minimum installment: the line goes back to a single payment, the surcharge
-// line leaves the order and the window of the options opens again.
+// the minimum installment: the line goes back to a single payment and the
+// surcharge line leaves the order, without any window while the cashier types.
+// A line with no option left for its amount is validated as a single payment
+// without asking.
 registry.category("web_tour.tours").add("PosPaymentInstallmentOptionLostTour", {
     steps: () =>
         [
@@ -316,19 +334,62 @@ registry.category("web_tour.tours").add("PosPaymentInstallmentOptionLostTour", {
             confirmInstallments(),
             PaymentScreen.selectedPaymentlineHas("Card", "110.00"),
             PaymentScreen.totalIs("110.00"),
+            reviewBadge(false),
             PaymentScreen.clickNumpad("1"),
-            chooseInstallments(1, "1.00"),
-            {
-                content: "confirm the single payment",
-                trigger: ".modal:not(.o_inactive_modal) .o_installment_confirm",
-                run: "click",
-            },
             PaymentScreen.selectedPaymentlineHas("Card", "1.00"),
             PaymentScreen.totalIs("100.00"),
-            PaymentScreen.clickPaymentlineDelButton("Card", "1.00"),
+            noInstallmentPopup(),
+            reviewBadge(),
             PaymentScreen.clickPaymentMethod("Cash"),
-            PaymentScreen.selectedPaymentlineHas("Cash", "100.00"),
+            PaymentScreen.selectedPaymentlineHas("Cash", "99.00"),
             PaymentScreen.validateButtonIsHighlighted(true),
             ProductScreen.finishOrder(),
+        ].flat(),
+});
+
+// Typing 50 on a card line of 12x with a minimum installment of 5: the "5"
+// takes the option away and nothing opens in the middle of the typing. The
+// line shows the notice, and the window opens when the order is validated, with
+// the options of the amount now. Discarding it stops the validation; choosing
+// an option finishes it with the new value.
+registry.category("web_tour.tours").add("PosPaymentInstallmentTypingTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            ProductScreen.addOrderline("Installment Item", "1"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Card"),
+            chooseInstallments(12, "110.00"),
+            confirmInstallments(),
+            PaymentScreen.selectedPaymentlineHas("Card", "110.00"),
+            PaymentScreen.clickNumpad("5"),
+            PaymentScreen.selectedPaymentlineHas("Card", "5.00"),
+            noInstallmentPopup(),
+            reviewBadge(),
+            PaymentScreen.clickNumpad("0"),
+            PaymentScreen.selectedPaymentlineHas("Card", "50.00"),
+            PaymentScreen.totalIs("100.00"),
+            noInstallmentPopup(),
+            reviewBadge(),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.selectedPaymentlineHas("Cash", "50.00"),
+            PaymentScreen.validateButtonIsHighlighted(true),
+            PaymentScreen.clickValidate(),
+            {
+                content: "the window opens when the order is validated",
+                trigger: ".o_installment_popup",
+            },
+            {
+                content: "discard the window",
+                trigger:
+                    ".modal:not(.o_inactive_modal) button.btn-secondary:contains('Discard')",
+                run: "click",
+            },
+            noInstallmentPopup(),
+            reviewBadge(),
+            PaymentScreen.clickValidate(),
+            chooseInstallments(10, "5.40"),
+            confirmInstallments(),
+            ProductScreen.finishOrder().slice(1),
         ].flat(),
 });
