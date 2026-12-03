@@ -20,6 +20,8 @@ class TestAccountPaymentInstallment(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.journal = cls.company_data["default_journal_bank"]
+        cls.other_company_data = cls.setup_other_company()
+        cls.foreign_currency = cls.setup_other_currency("EUR")
         cls.plan = cls.env["payment.installment.plan"].create(
             {
                 "name": "Card terminal",
@@ -167,7 +169,7 @@ class TestAccountPaymentInstallment(AccountTestInvoicingCommon):
 
     def test_whole_invoice_is_compared_in_the_currency_of_the_payment(self):
         self.plan.interest_account_id = self.interest_account
-        foreign = self.currency_data["currency"]
+        foreign = self.foreign_currency
         wizard = self._wizard(currency_id=foreign.id)
         self.assertEqual(wizard.currency_id, foreign)
         self.assertTrue(wizard._can_take_installment_surcharge())
@@ -175,19 +177,19 @@ class TestAccountPaymentInstallment(AccountTestInvoicingCommon):
         self.assertFalse(wizard._can_take_installment_surcharge())
 
     def test_plan_of_a_company_has_its_own_journals_and_account(self):
-        other = self.company_data_2["company"]
+        other = self.other_company_data["company"]
         with self.assertRaises(ValidationError):
             self.plan.company_id = other
         plan = self.plan.copy({"company_id": other.id, "journal_ids": False})
         with self.assertRaises(ValidationError):
             plan.interest_account_id = self.interest_account
-        plan.interest_account_id = self.company_data_2["default_account_revenue"]
+        plan.interest_account_id = self.other_company_data["default_account_revenue"]
         self.assertTrue(plan._get_interest_account(other))
 
     def test_plan_without_company_serves_the_company_of_the_account(self):
         self.plan.interest_account_id = self.interest_account
         self.assertTrue(self.plan._get_interest_account(self.env.company))
-        other = self.company_data_2["company"]
+        other = self.other_company_data["company"]
         self.assertFalse(self.plan._get_interest_account(other))
 
     def test_accounting_readonly_user_reads_the_plan(self):

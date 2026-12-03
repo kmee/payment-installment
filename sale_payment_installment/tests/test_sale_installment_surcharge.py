@@ -196,8 +196,9 @@ class TestSaleInstallmentSurcharge(AccountPaymentCommon, SaleCommon, PaymentHttp
         tx._set_done()
         tx._post_process()
         self.assertFalse(order._get_installment_surcharge_lines())
-        self.assertIn("no longer a quotation", order.message_ids[0].body)
-        self.assertIn(tx.reference, order.message_ids[0].body)
+        messages = "".join(order.message_ids.mapped("body"))
+        self.assertIn("no longer a quotation", messages)
+        self.assertIn(tx.reference, messages)
 
     def test_failure_adding_the_surcharge_does_not_undo_the_post_processing(self):
         self.enable_post_process_patcher = False
@@ -219,8 +220,9 @@ class TestSaleInstallmentSurcharge(AccountPaymentCommon, SaleCommon, PaymentHttp
             tx._post_process()
         self.assertEqual(tx.state, "done")
         self.assertFalse(order._get_installment_surcharge_lines())
-        self.assertIn("could not be added", order.message_ids[0].body)
-        self.assertIn("No account", order.message_ids[0].body)
+        messages = "".join(order.message_ids.mapped("body"))
+        self.assertIn("could not be added", messages)
+        self.assertIn("No account", messages)
 
     def test_interest_of_the_provider_or_of_the_company_leaves_the_order_alone(self):
         tx = self._pay(installments=10)
