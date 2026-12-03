@@ -1,7 +1,7 @@
 # Copyright 2026 KMEE
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -70,45 +70,79 @@ class PosPayment(models.Model):
         "amount",
     )
     def _check_installment_option(self):
-        """A payment with a plan can only carry an option the plan offers, with
-        its interest: the client is not trusted with the rules."""
+        """A payment with installments can only carry an option the plan offers,
+        with its interest: the client is not trusted with the rules.
+
+        A payment made at the counter is a sale that already happened: when it
+        comes from the Point of Sale (`sync_from_ui`) it is accepted and the
+        difference is told on the order. Editing it in the backend is refused.
+        """
+        from_counter = self.env.context.get("installment_pos_sync")
         for payment in self:
-            plan = payment.installment_plan_id
-            if not plan or payment.installments <= 1:
+            reason = payment._get_installment_divergence()
+            if not reason:
                 continue
-            currency = payment.currency_id
-            options = plan._get_pos_options(
-                payment._get_installment_base_amount(), currency
-            )
-            option = next(
-                (o for o in options if o["installments"] == payment.installments),
-                None,
-            )
-            if not option:
-                raise ValidationError(
-                    _(
-                        "The plan %(plan)s does not offer %(count)s installments "
-                        "for this amount.",
-                        plan=plan.display_name,
-                        count=payment.installments,
-                    )
+            if not from_counter:
+                raise ValidationError(reason)
+            payment.pos_order_id.message_post(
+                body=self.env._(
+                    "The installments of the payment %(method)s do not match the "
+                    "installment plan: %(reason)s The payment was accepted as it "
+                    "was made at the counter.",
+                    method=payment.payment_method_id.display_name,
+                    reason=reason,
                 )
-            merchant = option.get("interest_charged_by") == "merchant"
-            interest_gap = abs(
-                option["interest_amount"] - payment.installment_interest_amount
             )
-            if (
-                merchant != (payment.installment_interest_charged_by == "merchant")
-                or currency.compare_amounts(interest_gap, currency.rounding) > 0
-            ):
-                raise ValidationError(
-                    _(
-                        "The interest of the payment does not match the plan "
-                        "%(plan)s for %(count)s installments.",
-                        plan=plan.display_name,
-                        count=payment.installments,
-                    )
-                )
+
+    def _get_installment_divergence(self):
+        """Return why the installments of the payment are not what the plan
+        offers, or an empty string when they are."""
+        self.ensure_one()
+        if self.installments <= 1:
+            return ""
+        plan = self.installment_plan_id
+        if not plan:
+            return self.env._(
+                "%(count)s installments without an installment plan.",
+                count=self.installments,
+            )
+        if self.payment_method_id not in plan.pos_payment_method_ids:
+            return self.env._(
+                "The plan %(plan)s is not the one of the payment method %(method)s.",
+                plan=plan.display_name,
+                method=self.payment_method_id.display_name,
+            )
+        currency = self.currency_id
+        options = plan._get_pos_options(
+            self._get_installment_base_amount(),
+            currency,
+            allow_surcharge=bool(
+                self.pos_order_id.config_id.installment_surcharge_product_id
+            ),
+        )
+        option = next(
+            (o for o in options if o["installments"] == self.installments), None
+        )
+        if not option:
+            return self.env._(
+                "The plan %(plan)s does not offer %(count)s installments for this "
+                "amount.",
+                plan=plan.display_name,
+                count=self.installments,
+            )
+        merchant = option.get("interest_charged_by") == "merchant"
+        interest_gap = abs(option["interest_amount"] - self.installment_interest_amount)
+        if (
+            merchant != (self.installment_interest_charged_by == "merchant")
+            or currency.compare_amounts(interest_gap, currency.rounding) > 0
+        ):
+            return self.env._(
+                "The interest of the payment does not match the plan %(plan)s for "
+                "%(count)s installments.",
+                plan=plan.display_name,
+                count=self.installments,
+            )
+        return ""
 
     def _get_card_brand_method(self):
         """The `payment.method` of the card brand typed at the Point of Sale."""

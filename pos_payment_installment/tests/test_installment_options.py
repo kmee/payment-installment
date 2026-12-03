@@ -68,6 +68,31 @@ class TestInstallmentOptions(TransactionCase):
             }
         )
 
+        cls.plan_without_minimum = plan_model.create(
+            {
+                "name": "Decimal places",
+                "currency_id": cls.currency.id,
+                "line_ids": [
+                    Command.create({"installments": 3}),
+                    Command.create({"installments": 7, "interest_percent": 8}),
+                    Command.create(
+                        {
+                            "installments": 12,
+                            "interest_percent": 10,
+                            "interest_charged_by": "merchant",
+                        }
+                    ),
+                ],
+            }
+        )
+        currency_model = cls.env["res.currency"]
+        cls.currency_0 = currency_model.create(
+            {"name": "ZZA", "symbol": "ZA", "rounding": 1.0}
+        )
+        cls.currency_3 = currency_model.create(
+            {"name": "ZZB", "symbol": "ZB", "rounding": 0.001}
+        )
+
     def test_options_of_100(self):
         self.assertEqual(
             summary(self.plan._get_pos_options(100.0, self.currency)),
@@ -99,6 +124,47 @@ class TestInstallmentOptions(TransactionCase):
                 (6, 200.0, 1200.0, 60.0, "company", False),
                 (10, 129.6, 1296.0, 96.0, "customer", False),
                 (12, 110.0, 1320.0, 120.0, "customer", "merchant"),
+            ],
+        )
+
+    def test_options_without_the_surcharge_product_leave_out_the_store(self):
+        """Without the surcharge product of the configuration there is no line to
+        carry the interest charged by the store."""
+        self.assertEqual(
+            summary(
+                self.plan._get_pos_options(100.0, self.currency, allow_surcharge=False)
+            ),
+            [
+                (1, 100.0, 100.0, 0.0, False, False),
+                (3, 33.33, 100.0, 0.0, False, False),
+                (6, 16.67, 100.0, 5.0, "company", False),
+                (10, 10.8, 108.0, 8.0, "customer", False),
+            ],
+        )
+
+    def test_currency_without_decimal_places(self):
+        self.assertEqual(
+            summary(
+                self.plan_without_minimum._get_pos_options(1000.0, self.currency_0)
+            ),
+            [
+                (1, 1000.0, 1000.0, 0.0, False, False),
+                (3, 333.0, 1000.0, 0.0, False, False),
+                (7, 154.0, 1080.0, 80.0, "customer", False),
+                (12, 92.0, 1100.0, 100.0, "customer", "merchant"),
+            ],
+        )
+
+    def test_currency_with_three_decimal_places(self):
+        self.assertEqual(
+            summary(
+                self.plan_without_minimum._get_pos_options(1000.0, self.currency_3)
+            ),
+            [
+                (1, 1000.0, 1000.0, 0.0, False, False),
+                (3, 333.333, 1000.0, 0.0, False, False),
+                (7, 154.286, 1080.0, 80.0, "customer", False),
+                (12, 91.667, 1100.0, 100.0, "customer", "merchant"),
             ],
         )
 

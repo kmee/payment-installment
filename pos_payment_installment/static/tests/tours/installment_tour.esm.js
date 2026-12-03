@@ -47,8 +47,33 @@ const tiePlan = {
         },
     ],
 };
-// Each case: plan, amount and [installments, installment amount, total,
-// interest, bearer, charged by] of every option.
+const decimalsPlan = {
+    min_installment_amount: 0,
+    line_ids: [
+        {
+            installments: 3,
+            interest_percent: 0,
+            interest_bearer: "customer",
+            interest_charged_by: "provider",
+        },
+        {
+            installments: 7,
+            interest_percent: 8,
+            interest_bearer: "customer",
+            interest_charged_by: "provider",
+        },
+        {
+            installments: 12,
+            interest_percent: 10,
+            interest_bearer: "customer",
+            interest_charged_by: "merchant",
+        },
+    ],
+};
+// Each case: plan, amount, [installments, installment amount, total,
+// interest, bearer, charged by] of every option, decimal places of the
+// currency (2 by default) and whether the options charged by the store are
+// offered (yes by default).
 const parityCases = [
     [
         parityPlan,
@@ -89,11 +114,56 @@ const parityCases = [
             [2, 5.52, 11.03, 0.53, "customer", false],
         ],
     ],
+    [
+        parityPlan,
+        100,
+        [
+            [1, 100, 100, 0, false, false],
+            [3, 33.33, 100, 0, false, false],
+            [6, 16.67, 100, 5, "company", false],
+            [10, 10.8, 108, 8, "customer", false],
+        ],
+        2,
+        false,
+    ],
+    [
+        decimalsPlan,
+        1000,
+        [
+            [1, 1000, 1000, 0, false, false],
+            [3, 333, 1000, 0, false, false],
+            [7, 154, 1080, 80, "customer", false],
+            [12, 92, 1100, 100, "customer", "merchant"],
+        ],
+        0,
+    ],
+    [
+        decimalsPlan,
+        1000,
+        [
+            [1, 1000, 1000, 0, false, false],
+            [3, 333.333, 1000, 0, false, false],
+            [7, 154.286, 1080, 80, "customer", false],
+            [12, 91.667, 1100, 100, "customer", "merchant"],
+        ],
+        3,
+    ],
 ];
 
 function assertOptionsParity() {
-    for (const [plan, amount, expected] of parityCases) {
-        const result = getInstallmentOptions(plan, amount, 2).map((option) => [
+    for (const [
+        plan,
+        amount,
+        expected,
+        decimals = 2,
+        allowSurcharge = true,
+    ] of parityCases) {
+        const result = getInstallmentOptions(
+            plan,
+            amount,
+            decimals,
+            allowSurcharge
+        ).map((option) => [
             option.installments,
             option.installment_amount,
             option.total_amount,
@@ -200,6 +270,64 @@ registry.category("web_tour.tours").add("PosPaymentInstallmentSurchargeTour", {
             PaymentScreen.selectedPaymentlineHas("Card", "110.00"),
             PaymentScreen.remainingIs("0.0"),
             PaymentScreen.totalIs("110.00"),
+            PaymentScreen.validateButtonIsHighlighted(true),
+            ProductScreen.finishOrder(),
+        ].flat(),
+});
+
+// A split payment, with the amount of the card line edited on the numpad: the
+// interest follows every key, whoever charges it, and erasing the amount keeps
+// the option for the next digits (the core sets the amount to 0 on the way).
+registry.category("web_tour.tours").add("PosPaymentInstallmentEditAmountTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            ProductScreen.addOrderline("Installment Item", "1"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Card"),
+            chooseInstallments(10, "10.80"),
+            confirmInstallments(),
+            PaymentScreen.selectedPaymentlineHas("Card", "100.00"),
+            PaymentScreen.clickNumpad("6 0"),
+            PaymentScreen.selectedPaymentlineHas("Card", "60.00"),
+            PaymentScreen.remainingIs("40.0"),
+            PaymentScreen.clickNumpad("\u232b \u232b"),
+            PaymentScreen.selectedPaymentlineHas("Card", "0.00"),
+            PaymentScreen.clickNumpad("5 5"),
+            PaymentScreen.selectedPaymentlineHas("Card", "55.00"),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.selectedPaymentlineHas("Cash", "45.00"),
+            PaymentScreen.validateButtonIsHighlighted(true),
+            ProductScreen.finishOrder(),
+        ].flat(),
+});
+
+// The plan stops offering the option when the amount of the line falls below
+// the minimum installment: the line goes back to a single payment, the surcharge
+// line leaves the order and the window of the options opens again.
+registry.category("web_tour.tours").add("PosPaymentInstallmentOptionLostTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            ProductScreen.addOrderline("Installment Item", "1"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Card"),
+            chooseInstallments(12, "110.00"),
+            confirmInstallments(),
+            PaymentScreen.selectedPaymentlineHas("Card", "110.00"),
+            PaymentScreen.totalIs("110.00"),
+            PaymentScreen.clickNumpad("1"),
+            chooseInstallments(1, "1.00"),
+            {
+                content: "confirm the single payment",
+                trigger: ".modal:not(.o_inactive_modal) .o_installment_confirm",
+                run: "click",
+            },
+            PaymentScreen.selectedPaymentlineHas("Card", "1.00"),
+            PaymentScreen.totalIs("100.00"),
+            PaymentScreen.clickPaymentlineDelButton("Card", "1.00"),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.selectedPaymentlineHas("Cash", "100.00"),
             PaymentScreen.validateButtonIsHighlighted(true),
             ProductScreen.finishOrder(),
         ].flat(),

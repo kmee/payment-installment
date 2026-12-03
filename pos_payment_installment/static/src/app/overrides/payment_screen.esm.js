@@ -11,6 +11,17 @@ patch(PaymentScreen.prototype, {
         this.currentOrder.syncInstallmentSurcharge();
     },
 
+    updateSelectedPaymentline() {
+        const result = super.updateSelectedPaymentline(...arguments);
+        const line = this.selectedPaymentLine;
+        if (line?.installmentOptionLost) {
+            // The plan no longer offers the option for the amount typed.
+            line.installmentOptionLost = false;
+            this.askInstallments(line);
+        }
+        return result;
+    },
+
     async addNewPaymentLine() {
         const added = await super.addNewPaymentLine(...arguments);
         if (added) {
@@ -37,7 +48,8 @@ patch(PaymentScreen.prototype, {
         const options = getInstallmentOptions(
             plan,
             base,
-            this.pos.currency.decimal_places
+            this.pos.currency.decimal_places,
+            this.pos.allowInstallmentSurcharge
         );
         const payload = await makeAwaitable(this.dialog, InstallmentPopup, {
             options,

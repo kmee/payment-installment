@@ -22,4 +22,20 @@ class PosConfig(models.Model):
     )
 
     def _get_special_products(self):
-        return super()._get_special_products() | self.installment_surcharge_product_id
+        """The surcharge product of every configuration (the method is called on
+        an empty recordset), as `pos_discount` does with the discount product."""
+        res = super()._get_special_products()
+        default_product = (
+            self.env.ref(
+                "account_payment_installment.product_installment_surcharge",
+                raise_if_not_found=False,
+            )
+            or self.env["product.product"]
+        )
+        return (
+            res
+            | self.env["pos.config"]
+            .search([])
+            .mapped("installment_surcharge_product_id")
+            | default_product
+        )

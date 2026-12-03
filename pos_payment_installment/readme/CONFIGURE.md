@@ -7,7 +7,9 @@
    *Company* (the store, the order grows).
 3. For interest charged by the store, check the *Installment Surcharge Product*
    in the Point of Sale settings (next to the tip product). *Account Payment Installments* ships one,
-   without taxes. Its income account receives the interest. Leave it empty to
-   charge no interest at the Point of Sale.
+   without taxes. Its income account receives the interest. The installation
+   fills it on the existing configurations. Leave it empty to charge no
+   interest at the Point of Sale: the options charged by the store are then not
+   offered, in the Point of Sale and on the server.
 4. Give the cashiers the rights they already have: the plans are loaded with the
    rest of the Point of Sale data.

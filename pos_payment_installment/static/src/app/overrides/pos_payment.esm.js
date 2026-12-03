@@ -37,12 +37,7 @@ patch(PosPayment.prototype, {
         const order = this.pos_order_id;
         const decimals = order.currency.decimal_places;
         const base = roundDecimals(parseFloat(amount) || 0, decimals);
-        const option =
-            plan && installments > 1
-                ? getInstallmentOptions(plan, base, decimals).find(
-                      (candidate) => candidate.installments === installments
-                  )
-                : null;
+        const option = this.findInstallmentOption(plan, installments, base);
         const values = {
             installment_plan_id: option ? plan : false,
             installments: option ? option.installments : 1,
@@ -67,14 +62,54 @@ patch(PosPayment.prototype, {
         order.syncInstallmentSurcharge();
     },
 
+    /**
+     * The option of the plan for `installments` and the base amount, if the
+     * plan still offers it for that amount.
+     */
+    findInstallmentOption(plan, installments, base) {
+        if (!plan || installments <= 1) {
+            return null;
+        }
+        const options = getInstallmentOptions(
+            plan,
+            base,
+            this.pos_order_id.currency.decimal_places,
+            Boolean(this.pos_order_id.config.installment_surcharge_product_id)
+        );
+        return options.find((candidate) => candidate.installments === installments);
+    },
+
     set_amount(value) {
-        if (!this.hasInstallmentSurcharge) {
+        if (!this.installment_plan_id || this.installments <= 1) {
             return super.set_amount(...arguments);
         }
         // The cashier types what the payment pays of the order: the interest
-        // follows the amount.
+        // follows the amount, whoever charges it. The core calls this on every
+        // key, with 0 when the cashier erases the amount.
         this.pos_order_id.assert_editable();
-        this.setInstallments(this.installment_plan_id, this.installments, value);
+        const decimals = this.pos_order_id.currency.decimal_places;
+        const base = roundDecimals(parseFloat(value) || 0, decimals);
+        if (floatIsZero(base, decimals)) {
+            // Nothing to split yet: keep the option for the next digits.
+            this.update({amount: 0, installment_interest_amount: 0});
+            this.pos_order_id.syncInstallmentSurcharge();
+            return;
+        }
+        if (
+            !this.findInstallmentOption(
+                this.installment_plan_id,
+                this.installments,
+                base
+            )
+        ) {
+            // The plan no longer offers the option for this amount (below the
+            // minimum installment, for instance): back to a single payment, and
+            // the payment screen asks again.
+            this.setInstallments(false, 1, base);
+            this.installmentOptionLost = true;
+            return;
+        }
+        this.setInstallments(this.installment_plan_id, this.installments, base);
     },
 
     export_for_printing() {
