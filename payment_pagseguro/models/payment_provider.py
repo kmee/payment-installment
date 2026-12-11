@@ -160,7 +160,7 @@ class PaymentProvider(models.Model):
         }
 
     def _pagseguro_make_request(
-        self, endpoint, payload=None, method="POST", base_url=None
+        self, endpoint, payload=None, method="POST", base_url=None, idempotency_key=None
     ):
         """Make a request to the PagBank API.
 
@@ -168,18 +168,22 @@ class PaymentProvider(models.Model):
         :param dict payload: The payload of the request.
         :param str method: The HTTP method of the request.
         :param str base_url: Another host than the API one (the SDK session).
+        :param str idempotency_key: Sent as `x-idempotency-key`.
         :return: The JSON content of the response.
         :rtype: dict
         :raise ValidationError: If the request fails.
         """
         self.ensure_one()
         url = f"{base_url or self._pagseguro_get_api_url()}/{endpoint.strip('/')}"
+        headers = self._pagseguro_get_api_headers()
+        if idempotency_key:
+            headers["x-idempotency-key"] = idempotency_key
         try:
             response = requests.request(
                 method,
                 url,
                 json=payload,
-                headers=self._pagseguro_get_api_headers(),
+                headers=headers,
                 timeout=60,
             )
         except requests.exceptions.RequestException:
