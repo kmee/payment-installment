@@ -100,19 +100,20 @@ class PaymentTransaction(models.Model):
             billing = {
                 "street": address["street"],
                 "number": address["number"],
-                "complement": address["complement"],
                 "regionCode": address["state"],
                 "country": "BRA",
                 "city": address["city"],
                 "postalCode": address["zip"],
             }
+            if address["complement"]:
+                billing["complement"] = address["complement"]
         return {
             "mode": mode,
             "session": session,
             "env": provider._pagseguro_get_sdk_env(),
             "data": {
                 "customer": {
-                    "name": payer["name"],
+                    "name": self._pagseguro_3ds_name(payer["name"]),
                     "email": payer["email"],
                     "phones": self._pagseguro_phones(payer),
                 },
@@ -150,6 +151,24 @@ class PaymentTransaction(models.Model):
     # === ORDER PAYLOAD === #
 
     @staticmethod
+    def _pagseguro_boleto_email(email):
+        """The email without the +alias, which PagBank refuses on a boleto."""
+        local, at, domain = (email or "").partition("@")
+        if not at or "+" not in local:
+            return email
+        return f"{local.split('+', 1)[0]}@{domain}"
+
+    @staticmethod
+    def _pagseguro_3ds_name(name):
+        """The name with letters only, the only ones the 3DS of PagBank takes."""
+        words = []
+        for word in (name or "").split():
+            letters = "".join(c for c in word if c.isalpha())
+            if letters:
+                words.append(letters + (word[-1] if word[-1] in "'.-" else ""))
+        return " ".join(words)
+
+    @staticmethod
     def _pagseguro_phones(payer):
         phone = payer["phone"]
         if len(phone["area_code"]) == 2 and len(phone["number"]) in (8, 9):
@@ -173,16 +192,19 @@ class PaymentTransaction(models.Model):
         address = payer["address"]
         if not PaymentTransaction._pagseguro_has_address(address):
             return {}
-        return {
+        result = {
             "street": address["street"],
             "number": address["number"],
-            "complement": address["complement"],
             "locality": address["district"],
             "city": address["city"],
             "region_code": address["state"],
             "country": "BRA",
             "postal_code": address["zip"],
         }
+        # PagBank refuses a blank complement.
+        if address["complement"]:
+            result["complement"] = address["complement"]
+        return result
 
     def _pagseguro_check_payer(self, payer):
         """Pix and boleto are issued to a holder: name, document and email."""
@@ -343,7 +365,7 @@ class PaymentTransaction(models.Model):
         holder = {
             "name": payer["name"],
             "tax_id": payer["document"],
-            "email": payer["email"],
+            "email": self._pagseguro_boleto_email(payer["email"]),
         }
         if address:
             holder["address"] = {

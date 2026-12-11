@@ -85,6 +85,33 @@ class TestPagseguroCard(PagseguroCommon):
         # The payer is not written in the log of the processing values.
         self.assertIn("pagseguro_3ds", tx._get_specific_secret_keys())
 
+    def test_boleto_email_without_alias(self):
+        email = self.env["payment.transaction"]._pagseguro_boleto_email
+        self.assertEqual(email("maria+loja@gmail.com"), "maria@gmail.com")
+        self.assertEqual(email("maria@example.com"), "maria@example.com")
+        self.assertFalse(email(False))
+
+    def test_3ds_name_has_only_letters(self):
+        name = self.env["payment.transaction"]._pagseguro_3ds_name
+        self.assertEqual(name("Comercial 2000 Ltda."), "Comercial Ltda.")
+        self.assertEqual(name("A&B Comércio - ME"), "AB Comércio ME")
+        self.assertEqual(name("Cliente Teste mxi8w89o"), "Cliente Teste mxiwo")
+        self.assertEqual(name("Maria Souza"), "Maria Souza")
+
+    def test_complement_goes_when_the_payer_has_one(self):
+        self.partner.street2 = "Apto 12"
+        tx = self._tx(self.pix)
+        payload = tx._pagseguro_prepare_order(None, None, None)
+        self.assertEqual(payload["shipping"]["address"]["complement"], "Apto 12")
+        self.provider.pagseguro_3ds = "optional"
+        with patch(
+            "odoo.addons.payment_pagseguro.models.payment_provider.PaymentProvider"
+            "._pagseguro_create_3ds_session",
+            return_value="SESSION",
+        ):
+            three_ds = tx._pagseguro_get_3ds_values()
+        self.assertEqual(three_ds["data"]["billingAddress"]["complement"], "Apto 12")
+
     def test_3ds_data_without_address_and_phone(self):
         self.provider.pagseguro_3ds = "required"
         self.partner.write(
@@ -126,6 +153,8 @@ class TestPagseguroCard(PagseguroCommon):
         address = payload["shipping"]["address"]
         self.assertEqual(address["postal_code"], "01001000")
         self.assertEqual(address["region_code"], "SP")
+        # PagBank refuses a blank complement: without one, it does not go.
+        self.assertNotIn("complement", address)
         self.assertNotIn("notification_urls", payload)
         sent = payload["charges"][0]
         self.assertEqual(sent["amount"], {"value": 10000, "currency": "BRL"})
