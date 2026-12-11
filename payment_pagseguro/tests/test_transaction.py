@@ -85,6 +85,13 @@ class TestPagseguroCard(PagseguroCommon):
         # The payer is not written in the log of the processing values.
         self.assertIn("pagseguro_3ds", tx._get_specific_secret_keys())
 
+    def test_order_is_idempotent(self):
+        tx = self._tx()
+        api = self._pay(tx, charge(tx.reference))
+        self.assertEqual(
+            api.calls[0]["headers"]["x-idempotency-key"], f"odoo-{tx.reference}"
+        )
+
     def test_boleto_email_without_alias(self):
         email = self.env["payment.transaction"]._pagseguro_boleto_email
         self.assertEqual(email("maria+loja@gmail.com"), "maria@gmail.com")

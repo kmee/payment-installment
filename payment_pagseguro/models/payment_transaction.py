@@ -139,7 +139,10 @@ class PaymentTransaction(models.Model):
         payload = self._pagseguro_prepare_order(
             encrypted_card, card_holder, authentication_id
         )
-        response = self.provider_id.sudo()._pagseguro_make_request("/orders", payload)
+        # A retry after a lost answer must not charge twice.
+        response = self.provider_id.sudo()._pagseguro_make_request(
+            "/orders", payload, idempotency_key=f"odoo-{self.reference}"
+        )
         _logger.info(
             "payment request response for transaction with reference %s:\n%s",
             self.reference,
