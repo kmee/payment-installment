@@ -3,7 +3,7 @@
 {
     "name": "Payment Provider: PagBank (PagSeguro)",
     "summary": "Card with installments and 3D Secure, Pix and boleto through PagBank",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Accounting/Payment Providers",
     "author": "KMEE, Odoo Community Association (OCA)",
     "website": "https://github.com/kmee/payment-installment",
@@ -22,4 +22,6 @@
             "payment_pagseguro/static/src/js/payment_form.esm.js",
         ],
     },
+    "post_init_hook": "post_init_hook",
+    "uninstall_hook": "uninstall_hook",
 }

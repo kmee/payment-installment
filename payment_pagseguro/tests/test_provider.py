@@ -181,3 +181,11 @@ class TestPagseguroProvider(PagseguroCommon):
         self.assertFalse(self.provider._pagseguro_check_signature(body, None))
         self.provider.write({"state": "disabled", "pagseguro_token": False})
         self.assertFalse(self.provider._pagseguro_check_signature(body, good))
+
+    def test_accounting_payment_method(self):
+        """Without it the payment of a paid transaction has no payment method
+        line and the post-processing of the transaction fails."""
+        method = self.env["account.payment.method"].search(
+            [("code", "=", "pagseguro"), ("payment_type", "=", "inbound")]
+        )
+        self.assertTrue(method)
