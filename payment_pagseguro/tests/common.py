@@ -45,7 +45,9 @@ class FakeApi:
         self.answers.extend(answers)
 
     def __call__(self, method, url, json=None, headers=None, timeout=None):
-        self.calls.append({"method": method, "url": url, "json": json})
+        self.calls.append(
+            {"method": method, "url": url, "json": json, "headers": headers or {}}
+        )
         answer = self.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer

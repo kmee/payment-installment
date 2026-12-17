@@ -1,12 +1,12 @@
-# OCA/l10n-brazil#5733 (total of a sales order without fiscal operation), until it is
-# merged: the Brazilian modules come from its branch, all from the same commit.
-odoo-addon-l10n_br_base @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_base
-odoo-addon-l10n_br_coa @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_coa
-odoo-addon-l10n_br_fiscal @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_fiscal
-odoo-addon-l10n_br_account @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_account
-odoo-addon-l10n_br_sale @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_sale
+# The Brazilian modules come from the 18.0 of OCA/l10n-brazil, all from the same commit
+# (#5733 merged; its branch on kmee/l10n-brazil no longer exists).
+odoo-addon-l10n_br_base @ git+https://github.com/OCA/l10n-brazil@18.0#subdirectory=l10n_br_base
+odoo-addon-l10n_br_coa @ git+https://github.com/OCA/l10n-brazil@18.0#subdirectory=l10n_br_coa
+odoo-addon-l10n_br_fiscal @ git+https://github.com/OCA/l10n-brazil@18.0#subdirectory=l10n_br_fiscal
+odoo-addon-l10n_br_account @ git+https://github.com/OCA/l10n-brazil@18.0#subdirectory=l10n_br_account
+odoo-addon-l10n_br_sale @ git+https://github.com/OCA/l10n-brazil@18.0#subdirectory=l10n_br_sale
 # l10n_br_account gives a demo company the br_oca_generic chart of this module.
-odoo-addon-l10n_br_coa_generic @ git+https://github.com/kmee/l10n-brazil@18.0-fix-fiscal-amounts-nested-compute#subdirectory=l10n_br_coa_generic
+odoo-addon-l10n_br_coa_generic @ git+https://github.com/OCA/l10n-brazil@18.0#subdirectory=l10n_br_coa_generic
 # OCA/l10n-brazil#5554: base of boleto and Pix (l10n_br_payment), until it is merged.
 odoo-addon-l10n_br_payment @ git+https://github.com/kmee/l10n-brazil@18.0-add-l10n_br_payment#subdirectory=l10n_br_payment
 # l10n_br_fiscal warns when it is missing, and the warning fails the log check.
