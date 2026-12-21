@@ -66,7 +66,7 @@ class TestPagseguroProvider(PagseguroCommon):
         )
         self.assertFalse(self.provider._pagseguro_get_webhook_url())
         self.env["ir.config_parameter"].sudo().set_param(
-            "web.base.url", "https://erp.example.com"
+            "web.base.url", "https://erp.example.com/"
         )
         self.assertEqual(
             self.provider._pagseguro_get_webhook_url(),
