@@ -31,6 +31,9 @@ class TestTransaction(AsaasCommon):
     # === single payment === #
 
     def test_card_payment_without_challenge(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "https://erp.example.com/"
+        )
         tx = self._tx()
         calls = self._api_for_payment()
         result = self._pay(tx)
@@ -55,7 +58,7 @@ class TestTransaction(AsaasCommon):
         self.assertEqual(holder["phone"], "11987654321")
         self.assertEqual(
             payload["threeDSecure"]["callbackUrl"],
-            f"{self.provider.get_base_url()}/payment/asaas/return/ASAAS-TEST-1",
+            "https://erp.example.com/payment/asaas/return/ASAAS-TEST-1",
         )
         self.assertEqual(payload["deviceInfo"]["remoteIp"], IP)
         self.assertEqual(payload["deviceInfo"]["timeZoneOffset"], -3)

@@ -7,6 +7,7 @@ import unicodedata
 from datetime import timedelta
 
 import pytz
+from werkzeug.urls import url_join
 
 from odoo import _, fields, models
 from odoo.exceptions import ValidationError
@@ -88,15 +89,15 @@ class PaymentTransaction(models.Model):
         return [
             {
                 "kind": "threeDSecureSuccess",
-                "url": f"{base_url}/payment/rede/ok/{reference}",
+                "url": url_join(base_url, f"/payment/rede/ok/{reference}"),
             },
             {
                 "kind": "threeDSecureFailure",
-                "url": f"{base_url}/payment/rede/fail/{reference}",
+                "url": url_join(base_url, f"/payment/rede/fail/{reference}"),
             },
             {
                 "kind": "threeDSecureCallback",
-                "url": f"{base_url}/payment/rede/cb/{reference}",
+                "url": url_join(base_url, f"/payment/rede/cb/{reference}"),
             },
         ]
 

@@ -7,6 +7,7 @@ import logging
 import pprint
 
 import requests
+from werkzeug.urls import url_join
 
 from odoo import _, fields, models
 from odoo.exceptions import ValidationError
@@ -145,7 +146,7 @@ class PaymentProvider(models.Model):
     def _pagseguro_get_webhook_url(self):
         """URL PagBank notifies, or None: it only notifies https addresses."""
         self.ensure_one()
-        url = f"{self.get_base_url()}/payment/pagseguro/webhook"
+        url = url_join(self.get_base_url(), "/payment/pagseguro/webhook")
         return url if url.startswith("https://") else None
 
     def _pagseguro_get_api_headers(self):

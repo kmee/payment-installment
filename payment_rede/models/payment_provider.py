@@ -9,6 +9,7 @@ import threading
 import time
 
 import requests
+from werkzeug.urls import url_join
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -124,7 +125,7 @@ class PaymentProvider(models.Model):
     def _compute_rede_webhook_url(self):
         base_url = self.get_base_url()
         for provider in self:
-            provider.rede_webhook_url = f"{base_url}/payment/rede/webhook"
+            provider.rede_webhook_url = url_join(base_url, "/payment/rede/webhook")
 
     def _compute_feature_support_fields(self):
         """Override of `payment` to enable the features the Rede API offers."""

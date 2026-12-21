@@ -43,9 +43,12 @@ class TestRedeProvider(RedeCommon):
         self.assertTrue(self.rede._should_build_inline_form())
         self.assertFalse(self.rede._should_build_inline_form(is_validation=True))
         self.assertEqual(self.rede._rede_environment(), "test")
+        self.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "https://erp.example.com/"
+        )
+        self.rede.invalidate_recordset(["rede_webhook_url"])
         self.assertEqual(
-            self.rede.rede_webhook_url,
-            self.rede.get_base_url() + "/payment/rede/webhook",
+            self.rede.rede_webhook_url, "https://erp.example.com/payment/rede/webhook"
         )
 
     def test_reference_prefix_takes_letters_and_digits(self):

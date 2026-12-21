@@ -5,6 +5,7 @@ import logging
 import pprint
 
 import requests
+from werkzeug.urls import url_join
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -51,7 +52,7 @@ class PaymentProvider(models.Model):
     def _compute_asaas_webhook_url(self):
         for provider in self:
             provider.asaas_webhook_url = (
-                provider.get_base_url() + "/payment/asaas/webhook"
+                url_join(provider.get_base_url(), "/payment/asaas/webhook")
                 if provider.code == "asaas"
                 else False
             )

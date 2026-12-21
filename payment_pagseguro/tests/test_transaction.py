@@ -146,6 +146,9 @@ class TestPagseguroCard(PagseguroCommon):
                 self._processing_values(self._tx(reference="TX-2"))
 
     def test_card_in_a_single_installment(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "http://localhost:8069"
+        )
         tx = self._tx()
         api = self._pay(tx, charge("TX-1", value=10000), card_holder="M SOUZA")
         self.assertEqual(api.paths(), [("POST", "orders")])

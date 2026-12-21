@@ -5,6 +5,8 @@ import logging
 import pprint
 import re
 
+from werkzeug.urls import url_join
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import format_amount
@@ -247,8 +249,8 @@ class PaymentTransaction(models.Model):
 
     def _asaas_get_callback_url(self):
         self.ensure_one()
-        return (
-            f"{self.provider_id.get_base_url()}/payment/asaas/return/{self.reference}"
+        return url_join(
+            self.provider_id.get_base_url(), f"/payment/asaas/return/{self.reference}"
         )
 
     def _asaas_post_payment(self, payload, raise_on_error=False):

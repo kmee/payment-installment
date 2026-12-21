@@ -46,8 +46,12 @@ class TestProvider(AsaasCommon):
         self.assertIn(self.provider, providers)
 
     def test_webhook_url(self):
-        self.assertTrue(
-            self.provider.asaas_webhook_url.endswith("/payment/asaas/webhook")
+        self.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "https://erp.example.com/"
+        )
+        self.assertEqual(
+            self.provider.asaas_webhook_url,
+            "https://erp.example.com/payment/asaas/webhook",
         )
         self.assertFalse(self.dummy_provider.asaas_webhook_url)
 

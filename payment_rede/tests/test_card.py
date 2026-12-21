@@ -199,6 +199,9 @@ class TestRedeThreeDSecure(RedeCommon):
         }
 
     def test_challenge_is_required(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "web.base.url", "https://erp.example.com/"
+        )
         self.rede.rede_three_d_secure = "optional"
         tx = self._create_rede_tx()
         url, request = self._send(
@@ -229,8 +232,9 @@ class TestRedeThreeDSecure(RedeCommon):
             set(urls),
             {"threeDSecureSuccess", "threeDSecureFailure", "threeDSecureCallback"},
         )
-        self.assertTrue(
-            urls["threeDSecureSuccess"].endswith(f"/ok/{tx.rede_reference}")
+        self.assertEqual(
+            urls["threeDSecureSuccess"],
+            f"https://erp.example.com/payment/rede/ok/{tx.rede_reference}",
         )
         for url_value in urls.values():
             self.assertLessEqual(len(url_value), 87)
