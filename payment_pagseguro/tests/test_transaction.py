@@ -181,6 +181,28 @@ class TestPagseguroCard(PagseguroCommon):
         self.assertEqual(tx.card_brand_id.code, "visa")
         self.assertEqual(tx.installments, 1)
 
+    def test_card_payment_of_a_buyer_named_by_the_email(self):
+        """The shop signup gives the buyer the email as name, and PagBank refuses
+        the @ on a name (40002): the customer and the card holder go without it."""
+        self.partner.name = "maria@example.com"
+        tx = self._tx()
+        api = self._pay(tx, charge("TX-1", value=10000), card_holder="M@ SOUZA")
+        payload = api.calls[0]["json"]
+        self.assertEqual(payload["customer"]["name"], "maria example.com")
+        holder = payload["charges"][0]["payment_method"]["card"]["holder"]
+        self.assertEqual(holder["name"], "M SOUZA")
+        self.assertEqual(tx.state, "done")
+
+    def test_name_without_refused_characters(self):
+        """PagBank refuses some characters on a name (40002), not only the @."""
+        self.partner.name = 'A&B (Matriz); Ltda! "Loja" [1] <2>'
+        tx = self._tx()
+        api = self._pay(tx, charge("TX-1", value=10000), card_holder="Maria Souza")
+        payload = api.calls[0]["json"]
+        self.assertEqual(payload["customer"]["name"], "A&B Matriz Ltda Loja 1 2")
+        holder = payload["charges"][0]["payment_method"]["card"]["holder"]
+        self.assertEqual(holder["name"], "Maria Souza")
+
     def test_notification_url_is_sent_over_https(self):
         self.env["ir.config_parameter"].sudo().set_param(
             "web.base.url", "https://erp.example.com"
@@ -448,6 +470,24 @@ class TestPagseguroPixAndBoleto(PagseguroCommon):
         self.assertEqual(tx.txid, "QRCO_1")
         self.assertEqual(tx.due_date, date(2026, 8, 6))
         self.assertTrue(tx.is_boleto_payment)
+
+    def test_pix_of_a_buyer_named_by_the_email(self):
+        self.partner.name = "maria@example.com"
+        tx = self._tx(self.pix)
+        api = self._pay(tx, self._pix_charge(qr_code={"id": "QRCO_1", "text": QR_TEXT}))
+        self.assertEqual(api.calls[0]["json"]["customer"]["name"], "maria example.com")
+        self.assertEqual(tx.state, "pending")
+
+    def test_boleto_of_a_buyer_named_by_the_email(self):
+        self.partner.name = "maria@example.com"
+        tx = self._tx(self.boleto)
+        with patch(DOWNLOAD, return_value=MagicMock(content=b"%PDF-1")):
+            api = self._pay(tx, self._boleto_charge())
+        sent = api.calls[0]["json"]
+        self.assertEqual(sent["customer"]["name"], "maria example.com")
+        holder = sent["charges"][0]["payment_method"]["boleto"]["holder"]
+        self.assertEqual(holder["name"], "maria example.com")
+        self.assertEqual(tx.state, "pending")
 
     def test_pix_code_at_the_order(self):
         tx = self._tx(self.pix)

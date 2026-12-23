@@ -162,6 +162,16 @@ class PaymentTransaction(models.Model):
         return f"{local.split('+', 1)[0]}@{domain}"
 
     @staticmethod
+    def _pagseguro_name(name):
+        """The name without the characters PagBank refuses on a name (40002).
+
+        A buyer who signs up in the shop gets the email as name: the @ is one
+        of them.
+        """
+        refused = set('!@#$%\u00a8*()"\u201d\\|{}[]<>;')
+        return " ".join("".join(" " if c in refused else c for c in name or "").split())
+
+    @staticmethod
     def _pagseguro_3ds_name(name):
         """The name with letters only, the only ones the 3DS of PagBank takes."""
         words = []
@@ -238,7 +248,10 @@ class PaymentTransaction(models.Model):
         payer = self._l10n_br_payment_payer_data()
         if method in ("pix", "boleto"):
             self._pagseguro_check_payer(payer)
-        customer = {"name": payer["name"], "email": payer["email"]}
+        customer = {
+            "name": self._pagseguro_name(payer["name"]),
+            "email": payer["email"],
+        }
         if payer["document"]:
             customer["tax_id"] = payer["document"]
         phones = self._pagseguro_phones(payer)
@@ -321,7 +334,10 @@ class PaymentTransaction(models.Model):
             "installments": self.installments,
             "capture": not provider.capture_manually,
             "soft_descriptor": self._pagseguro_get_soft_descriptor(),
-            "card": {"encrypted": encrypted_card, "holder": {"name": card_holder}},
+            "card": {
+                "encrypted": encrypted_card,
+                "holder": {"name": self._pagseguro_name(card_holder)},
+            },
         }
         if authentication_id:
             payment_method["authentication_method"] = {
@@ -366,7 +382,7 @@ class PaymentTransaction(models.Model):
         due_date = max(due_date, today)
         address = self._pagseguro_address(payer)
         holder = {
-            "name": payer["name"],
+            "name": self._pagseguro_name(payer["name"]),
             "tax_id": payer["document"],
             "email": self._pagseguro_boleto_email(payer["email"]),
         }
