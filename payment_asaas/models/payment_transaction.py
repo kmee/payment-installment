@@ -15,6 +15,7 @@ from odoo.addons.payment import utils as payment_utils
 
 from .. import const
 from ..utils import detect_brand, digits, max_installments, redact_for_log
+from .payment_provider import AsaasNoAnswerError
 
 _logger = logging.getLogger(__name__)
 
@@ -263,6 +264,14 @@ class PaymentTransaction(models.Model):
         provider = self.provider_id.sudo()
         try:
             response = provider._asaas_make_request("/payments", payload=payload)
+        except AsaasNoAnswerError:
+            # The card may have been charged: an error would invite the payer to pay
+            # again. The query or, later, the webhook tells.
+            response = self._asaas_find_payment()
+            return {
+                "challenge_url": response.get("threeDSecureChallengeUrl") or None,
+                "error": None,
+            }
         except ValidationError as error:
             if raise_on_error:
                 raise
@@ -275,9 +284,42 @@ class PaymentTransaction(models.Model):
             "error": None,
         }
 
+    def _asaas_find_payment(self):
+        """Look for the charge of a transaction whose payment got no answer.
+
+        Asaas finds it by the reference of the transaction. Without a charge, or
+        without an answer again, the transaction waits for the webhook.
+
+        :return: The charge, empty when it was not found.
+        :rtype: dict
+        """
+        self.ensure_one()
+        try:
+            found = self.provider_id.sudo()._asaas_make_request(
+                "/payments",
+                method="GET",
+                params={"externalReference": self.reference},
+                timeout=const.QUERY_TIMEOUT,
+            )
+        except ValidationError:
+            found = {}
+        charges = [data for data in found.get("data") or [] if not data.get("deleted")]
+        if not charges:
+            self._set_pending(
+                state_message=_("Waiting for Asaas to tell if the card was charged.")
+            )
+            return {}
+        # One charge per installment: the transaction keeps the first one.
+        charge = min(charges, key=lambda data: data.get("installmentNumber") or 0)
+        self._handle_notification_data("asaas", {"event": None, "payment": charge})
+        return charge
+
     def _asaas_fetch_payment(self):
         """Query Asaas for the first charge of the transaction and process it."""
         self.ensure_one()
+        if not self.provider_reference:
+            self._asaas_find_payment()
+            return
         response = self.provider_id.sudo()._asaas_make_request(
             f"/payments/{self.provider_reference}", method="GET"
         )

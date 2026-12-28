@@ -6,6 +6,8 @@ API_URL_SANDBOX = "https://api-sandbox.asaas.com/v3"
 # The Asaas API refuses requests without a User-Agent (accounts since 06/2024).
 USER_AGENT = "odoo-payment_asaas"
 REQUEST_TIMEOUT = 60
+# Query after a payment that timed out: both must fit in the time limit of the worker.
+QUERY_TIMEOUT = 15
 
 # Payment methods of the provider, by `payment.method` code.
 DEFAULT_PAYMENT_METHOD_CODES = {

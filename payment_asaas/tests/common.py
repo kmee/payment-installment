@@ -100,7 +100,9 @@ class AsaasCommon(PaymentCommon):
         """
         calls = []
 
-        def fake(provider, endpoint, payload=None, method="POST", params=None):
+        def fake(
+            provider, endpoint, payload=None, method="POST", params=None, timeout=None
+        ):
             calls.append((method, endpoint, payload, params))
             answer = responses[(method, endpoint)]
             if isinstance(answer, Exception):
