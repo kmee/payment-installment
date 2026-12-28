@@ -5,6 +5,7 @@ import logging
 import pprint
 
 import requests
+from urllib3.exceptions import ProtocolError, ReadTimeoutError
 from werkzeug.urls import url_join
 
 from odoo import _, api, fields, models
@@ -14,6 +15,26 @@ from .. import const
 from ..utils import digits, redact_for_log
 
 _logger = logging.getLogger(__name__)
+
+
+class AsaasNoAnswerError(ValidationError):
+    """The request was sent and the answer was lost: Asaas may have processed it."""
+
+
+def _was_sent(error):
+    """Whether Asaas may have received a request that failed with `error`."""
+    if isinstance(error, requests.exceptions.ConnectTimeout):
+        return False
+    if isinstance(error, requests.exceptions.ConnectionError):
+        # requests wraps in MaxRetryError what fails before the connection is up
+        # (DNS, refused); a connection dropped afterwards comes as it is.
+        return bool(error.args) and isinstance(
+            error.args[0], ProtocolError | ReadTimeoutError
+        )
+    return isinstance(
+        error,
+        requests.exceptions.ReadTimeout | requests.exceptions.ChunkedEncodingError,
+    )
 
 
 class PaymentProvider(models.Model):
@@ -104,7 +125,14 @@ class PaymentProvider(models.Model):
             return const.API_URL_PRODUCTION
         return const.API_URL_SANDBOX
 
-    def _asaas_make_request(self, endpoint, payload=None, method="POST", params=None):
+    def _asaas_make_request(
+        self,
+        endpoint,
+        payload=None,
+        method="POST",
+        params=None,
+        timeout=const.REQUEST_TIMEOUT,
+    ):
         """Make a request to the Asaas API and return its JSON content.
 
         Note: `self.ensure_one()`
@@ -113,8 +141,10 @@ class PaymentProvider(models.Model):
         :param dict payload: The JSON body of the request.
         :param str method: The HTTP method.
         :param dict params: The query string of the request.
+        :param int timeout: The seconds to wait for the answer.
         :return: The JSON content of the response.
         :rtype: dict
+        :raise AsaasNoAnswerError: If the request was sent and the answer was lost.
         :raise ValidationError: If the API cannot be reached or refuses the request.
         """
         self.ensure_one()
@@ -137,10 +167,14 @@ class PaymentProvider(models.Model):
                 json=payload,
                 params=params,
                 headers=headers,
-                timeout=const.REQUEST_TIMEOUT,
+                timeout=timeout,
             )
         except requests.exceptions.RequestException as error:
             _logger.warning("Unable to reach Asaas at %s: %s", url, error)
+            if _was_sent(error):
+                raise AsaasNoAnswerError(
+                    _("Asaas: The API did not answer in time.")
+                ) from error
             raise ValidationError(
                 _("Asaas: Could not establish the connection to the API.")
             ) from error
