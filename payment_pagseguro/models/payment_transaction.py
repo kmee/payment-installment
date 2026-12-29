@@ -297,6 +297,17 @@ class PaymentTransaction(models.Model):
             return self._l10n_br_payment_amount_cents(self.installment_interest_amount)
         return 0
 
+    def _pagseguro_buyer_interest_installments(self):
+        """PagBank counts only the installments past the interest-free ones, and
+        refuses the charge when the count does not match its fee table."""
+        self.ensure_one()
+        plan = self.provider_id._get_installment_plan(self.payment_method_id)
+        interest_free = plan.line_ids.filtered(
+            lambda line: line.installments < self.installments
+            and not (line.interest_percent and line.interest_bearer == "customer")
+        )
+        return self.installments - max(interest_free.mapped("installments") or [0])
+
     def _pagseguro_prepare_card_charge(
         self, encrypted_card, card_holder, authentication_id
     ):
@@ -313,7 +324,10 @@ class PaymentTransaction(models.Model):
             # The value already holds the interest; the fee says how much of it.
             charge["amount"]["fees"] = {
                 "buyer": {
-                    "interest": {"total": interest, "installments": self.installments}
+                    "interest": {
+                        "total": interest,
+                        "installments": self._pagseguro_buyer_interest_installments(),
+                    }
                 }
             }
         payment_method = {
