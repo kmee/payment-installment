@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 import requests
 
 from odoo.exceptions import ValidationError
+from odoo.fields import Command
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -249,6 +250,28 @@ class TestPagseguroCard(PagseguroCommon):
         self.assertEqual(tx.installment_amount, 11.26)
         self.assertEqual(tx.installment_interest_amount, 12.56)
         self.assertEqual(tx.card_brand_id.code, "mastercard")
+
+    def test_interest_counts_only_the_installments_past_the_free_ones(self):
+        self.env["payment.installment.plan"].create(
+            {
+                "name": "Up to 6x interest-free",
+                "currency_id": self.currency.id,
+                "provider_ids": [Command.set(self.provider.ids)],
+                "line_ids": [
+                    Command.create({"installments": 6}),
+                    Command.create({"installments": 7, "interest_percent": 3.49}),
+                    Command.create({"installments": 10, "interest_percent": 8.87}),
+                ],
+            }
+        )
+        tx = self._tx(**{**INTEREST, "installment_interest_amount": 8.87})
+        api = self._pay(tx, charge("TX-1", value=10887, installments=10))
+        sent = api.calls[0]["json"]["charges"][0]
+        self.assertEqual(
+            sent["amount"]["fees"]["buyer"]["interest"],
+            {"total": 887, "installments": 4},
+        )
+        self.assertEqual(sent["payment_method"]["installments"], 10)
 
     def test_interest_of_the_company_is_not_sent(self):
         tx = self._tx(
